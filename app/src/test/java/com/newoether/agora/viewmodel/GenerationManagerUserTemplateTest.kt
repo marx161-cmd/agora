@@ -1,8 +1,8 @@
-package com.newoether.agora.viewmodel
+package com.termux.agora.viewmodel
 
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.Participant
-import com.newoether.agora.util.Constants
+import com.termux.agora.model.ChatMessage
+import com.termux.agora.model.Participant
+import com.termux.agora.util.Constants
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

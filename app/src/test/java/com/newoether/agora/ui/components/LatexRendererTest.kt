@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.components
+package com.termux.agora.ui.components
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

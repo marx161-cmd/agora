@@ -1,4 +1,4 @@
-package com.newoether.agora.api.util
+package com.termux.agora.api.util
 
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*

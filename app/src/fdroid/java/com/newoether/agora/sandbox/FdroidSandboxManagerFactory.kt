@@ -1,4 +1,4 @@
-package com.newoether.agora.sandbox
+package com.termux.agora.sandbox
 
 import android.content.Context
 

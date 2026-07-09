@@ -1,7 +1,7 @@
-package com.newoether.agora.tool
+package com.termux.agora.tool
 
-import com.newoether.agora.data.MemoryManager
-import com.newoether.agora.viewmodel.GenerationContext
+import com.termux.agora.data.MemoryManager
+import com.termux.agora.viewmodel.GenerationContext
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk

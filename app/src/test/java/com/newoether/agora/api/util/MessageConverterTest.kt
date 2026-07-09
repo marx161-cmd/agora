@@ -1,11 +1,11 @@
-package com.newoether.agora.api.util
+package com.termux.agora.api.util
 
-import com.newoether.agora.api.OpenAiContentPart
-import com.newoether.agora.api.OpenAiImageUrl
-import com.newoether.agora.api.OpenAiMessage
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.Participant
-import com.newoether.agora.util.Constants
+import com.termux.agora.api.OpenAiContentPart
+import com.termux.agora.api.OpenAiImageUrl
+import com.termux.agora.api.OpenAiMessage
+import com.termux.agora.model.ChatMessage
+import com.termux.agora.model.Participant
+import com.termux.agora.util.Constants
 import org.junit.Assert.*
 import org.junit.Test
 

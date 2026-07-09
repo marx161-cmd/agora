@@ -367,6 +367,10 @@
     <string name="web_search_searxng_url">SearXNG Base URL</string>
     <string name="web_search_searxng_url_hint">https://searx.be</string>
 
+    <!-- Settings - MCP Page -->
+    <string name="mcp_title">MCP Servers</string>
+    <string name="mcp_desc">Connect external tool servers via Model Context Protocol</string>
+
     <!-- Settings - Shell Page -->
     <string name="shell_title">Shell</string>
     <string name="shell_desc">Remote shell command execution</string>
@@ -396,6 +400,7 @@
 
     <!-- Settings - Linux Sandbox -->
     <string name="sandbox_title">Local Sandbox</string>
+    <string name="sandbox_desc">On-device sandboxed shell environment</string>
     <string name="sandbox_enable">Enable Local Sandbox</string>
     <string name="sandbox_enable_desc">Run commands in isolated Alpine Linux on-device</string>
     <string name="shell_device_host">SSH Host</string>

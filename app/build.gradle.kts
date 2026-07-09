@@ -10,21 +10,21 @@ plugins {
 import java.util.Properties
 
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("local.properties")
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(keystorePropertiesFile.reader())
+val termuxGradleProps = File(System.getProperty("user.home"), ".gradle/gradle.properties")
+if (termuxGradleProps.exists()) {
+    keystoreProperties.load(termuxGradleProps.reader())
 }
 
 android {
-    namespace = "com.newoether.agora"
+    namespace = "com.termux.agora"
     compileSdk {
         version = release(36)
     }
 
-    ndkVersion = "28.2.13676358"
+    ndkVersion = "28.0.13004108"
 
     defaultConfig {
-        applicationId = "com.newoether.agora"
+        applicationId = "com.termux.agora"
         minSdk = 24
         targetSdk = 36
         versionCode = 25
@@ -39,7 +39,7 @@ android {
             cmake {
                 cppFlags += "-std=c++17"
                 arguments += listOf("-DANDROID_STL=c++_shared")
-                targets += listOf("agora_llama", "agora_proot")
+                targets += listOf("agora_llama")
             }
         }
     }
@@ -50,14 +50,14 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file(keystoreProperties.getProperty("storeFile", "."))
-            storePassword = keystoreProperties.getProperty("storePassword", "")
-            keyAlias = keystoreProperties.getProperty("keyAlias", "")
-            keyPassword = keystoreProperties.getProperty("keyPassword", "")
+            storeFile = file(keystoreProperties.getProperty("TERMUX_KEYSTORE", "."))
+            storePassword = keystoreProperties.getProperty("TERMUX_STORE_PASSWORD", keystoreProperties.getProperty("TERMUX_KEY_PASSWORD", ""))
+            keyAlias = keystoreProperties.getProperty("TERMUX_KEY_ALIAS", "")
+            keyPassword = keystoreProperties.getProperty("TERMUX_KEY_PASSWORD", "")
         }
     }
 
-    val hasKeystore = keystoreProperties.getProperty("storeFile", ".").let { it != "." }
+    val hasKeystore = keystoreProperties.getProperty("TERMUX_KEYSTORE", ".").let { it != "." }
     val releaseSigning = if (hasKeystore) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
 
     buildTypes {
@@ -108,10 +108,7 @@ android {
     }
 }
 
-// Proot binaries (libproot_exec.so, libproot_loader.so, libtalloc.so) are
-// built via GNUmakefile (see .build-proot/) and placed directly in jniLibs.
-// No CMake target is needed — the binaries are manually managed prebuilts.
-// talloc is built with SONAME=libtalloc.so (no version) so AGP packaging works.
+// llama.cpp native libraries are built via CMake (app/src/main/cpp/CMakeLists.txt).
 
 tasks.register<Copy>("copyPlayApk") {
     from("build/outputs/apk/play/release")
@@ -174,6 +171,7 @@ dependencies {
     implementation(libs.work.runtime.ktx)
     implementation(libs.jsch)
     implementation(libs.commons.compress)
+    implementation(libs.litertlm.android)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     // Unit tests

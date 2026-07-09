@@ -1,4 +1,4 @@
-package com.newoether.agora.api
+package com.termux.agora.api
 
 import org.junit.Assert.*
 import org.junit.Test
