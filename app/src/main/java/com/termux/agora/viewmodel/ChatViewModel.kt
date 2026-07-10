@@ -208,6 +208,26 @@ class ChatViewModel(
                 ) { cacheMessagesForModel(active.id) })
             }
         }
+        // Push chat state to crDroid dynamic bar pill
+        viewModelScope.launch(Dispatchers.Default) {
+            allMessages.collect { messages ->
+                if (messages.isEmpty()) {
+                    com.termux.agora.api.dynamicbar.ChatDynamicBar.dismiss(getApplication())
+                    return@collect
+                }
+                val lastMsgs = messages.takeLast(10).map { msg ->
+                    com.termux.agora.api.dynamicbar.ChatDynamicBar.ChatMsg(
+                        content = msg.text,
+                        isFromUser = msg.sender == "user",
+                        timestamp = msg.timestamp,
+                    )
+                }
+                val isActive = _currentConversationId.value != null
+                com.termux.agora.api.dynamicbar.ChatDynamicBar.push(
+                    getApplication(), lastMsgs, isActive,
+                )
+            }
+        }
         // Clean up orphaned embeddings (messages that no longer exist)
         viewModelScope.launch(Dispatchers.IO) {
             convRepo.deleteOrphanedEmbeddings()
