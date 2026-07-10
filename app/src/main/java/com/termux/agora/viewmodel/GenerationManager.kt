@@ -136,7 +136,6 @@ class GenerationManager(
     private val providers: Map<String, LlmProvider>,
     private val context: android.content.Context,
     private val sandboxFactory: com.termux.agora.sandbox.SandboxManagerFactory? = null,
-    private val mcpToolProvider: com.termux.agora.mcp.McpToolProvider? = null,
     private val phoneRagToolProvider: com.termux.agora.embedding.npu.PhoneRagToolProvider? = null,
     private val subAgentToolProvider: com.termux.agora.agent.SubAgentToolProvider? = null
 ) {
@@ -145,6 +144,9 @@ class GenerationManager(
     /** User-confirmation gate for remote shell mutations. Set by the ViewModel.
      *  Returns true to proceed, false to deny. */
     var onConfirmShellCommand: (suspend (server: String, summary: String) -> Boolean)? = null
+    /** Called before each tool-round API call. Returns a pending user message
+     *  to inject into the conversation, or null if nothing is queued. */
+    var onDrainPendingMessage: (suspend () -> String?)? = null
 
     private val memoryToolProvider = MemoryToolProvider(memoryManager)
     private val webSearchToolProvider = WebSearchToolProvider()
@@ -160,7 +162,6 @@ class GenerationManager(
         add(ragToolProvider)
         add(imageGenToolProvider)
         add(shellToolProvider)
-        if (mcpToolProvider != null) add(mcpToolProvider)
         if (phoneRagToolProvider != null) add(phoneRagToolProvider)
         if (subAgentToolProvider != null) add(subAgentToolProvider)
     }
@@ -204,8 +205,6 @@ class GenerationManager(
         return all.filter { it.function.name in FILE_TOOL_NAMES }
     }
 
-    fun buildMcpTools(ctx: GenerationContext): List<ToolDefinition> =
-        mcpToolProvider?.definitions(ctx) ?: emptyList()
 
     fun buildPhoneRagTools(ctx: GenerationContext): List<ToolDefinition> =
         phoneRagToolProvider?.definitions(ctx) ?: emptyList()
@@ -376,10 +375,9 @@ class GenerationManager(
         val shellTool = buildShellTool(ctx)
         val fileTool = buildFileTool(ctx)
         val imageGenTool = buildImageGenTool(ctx)
-        val mcpTools = buildMcpTools(ctx)
         val phoneRagTools = buildPhoneRagTools(ctx)
         val subAgentTools = buildSubAgentTools(ctx)
-        val allTools = memoryTools + webSearchTool + ragTool + imageGenTool + shellTool + fileTool + mcpTools + phoneRagTools + subAgentTools
+        val allTools = memoryTools + webSearchTool + ragTool + imageGenTool + shellTool + fileTool + phoneRagTools + subAgentTools
         val providerConfig = ProviderConfig(
             apiKey = config.apiKey,
             modelId = config.modelId,
@@ -722,7 +720,24 @@ class GenerationManager(
                 lastEmitMs = 0L
 
                 val projectedToolPath = projectAssistantImagesToLatestUserMessage(toolPath, providerConfig.includeImages)
-                val apiToolPath = applyUserTemplate(projectedToolPath, config.userPrepend, config.userPostpend)
+                var apiToolPath = applyUserTemplate(projectedToolPath, config.userPrepend, config.userPostpend)
+                // Drain any queued pending user message and inject before the next API call
+                val pendingMsg = onDrainPendingMessage?.invoke()
+                if (pendingMsg != null) {
+                    val pendingId = "${Constants.TOOL_MSG_PREFIX}pending-${UUID.randomUUID()}"
+                    toolPath = toolPath.toMutableList().apply {
+                        add(ChatMessage(
+                            id = pendingId,
+                            parentId = toolPath.lastOrNull()?.id,
+                            text = pendingMsg,
+                            participant = Participant.USER,
+                            status = MessageStatus.SUCCESS,
+                            timestamp = System.currentTimeMillis()
+                        ))
+                    }
+                    val reprojected = projectAssistantImagesToLatestUserMessage(toolPath, providerConfig.includeImages)
+                    apiToolPath = applyUserTemplate(reprojected, config.userPrepend, config.userPostpend)
+                }
                 provider.generateResponse(apiToolPath, providerConfig).collect { event ->
                     handleStreamEvent(event)
                 }
@@ -758,6 +773,8 @@ class GenerationManager(
             if (generationJob?.isCancelled == true && currentStatus != MessageStatus.ERROR) {
                 currentStatus = MessageStatus.STOPPED
             }
+            // Emit final state with correct status before falling through to cleanup
+            onStreamUpdate(modelMessage())
             } // else { // called buildApiPath when currentStatus == ERROR
         } catch (e: CancellationException) {
             currentStatus = MessageStatus.STOPPED

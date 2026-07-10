@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material3.Switch
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,12 +35,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.termux.agora.data.repository.SettingsRepository
 import com.termux.agora.sandbox.SandboxManager
 import com.termux.agora.sandbox.openSandboxHome
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsSandboxPage(sandboxManager: SandboxManager, onBack: () -> Unit, showDocFab: Boolean = false) {
+fun SettingsSandboxPage(sandboxManager: SandboxManager, settings: SettingsRepository? = null, onBack: () -> Unit, showDocFab: Boolean = false) {
     val ctx = LocalContext.current
     val available by remember { mutableStateOf(sandboxManager.isAvailableSync()) }
 
@@ -111,10 +114,22 @@ fun SettingsSandboxPage(sandboxManager: SandboxManager, onBack: () -> Unit, show
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(24.dp))
 
+            Text(
+                text = "Permissions",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            // ── Clock Access ──
+            val clockAccessEnabled by (settings?.clockAccessEnabled?.collectAsState() ?: remember { mutableStateOf(true) })
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { settings?.setClockAccessEnabled(!clockAccessEnabled) },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -124,7 +139,39 @@ fun SettingsSandboxPage(sandboxManager: SandboxManager, onBack: () -> Unit, show
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(Modifier.width(12.dp))
-                Column {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = "Clock Access",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "When disabled, the AI won't know the current time and can't guilt-trip you about bedtime.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(checked = clockAccessEnabled, onCheckedChange = { settings?.setClockAccessEnabled(it) })
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            // ── Root Shell Access ──
+            val rootShellEnabled by (settings?.rootShellEnabled?.collectAsState() ?: remember { mutableStateOf(false) })
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { settings?.setRootShellEnabled(!rootShellEnabled) },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    Icons.Default.Folder,
+                    null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
                     Text(
                         text = "Root Shell Access",
                         style = MaterialTheme.typography.bodyLarge,
@@ -136,6 +183,7 @@ fun SettingsSandboxPage(sandboxManager: SandboxManager, onBack: () -> Unit, show
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                Switch(checked = rootShellEnabled, onCheckedChange = { settings?.setRootShellEnabled(it) })
             }
         }
     }

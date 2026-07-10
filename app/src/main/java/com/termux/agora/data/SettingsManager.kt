@@ -197,9 +197,9 @@ class SettingsManager(private val context: Context) {
         val AUTO_DELETE_PERIOD_HOURS = intPreferencesKey("auto_delete_period_hours")
         val LAST_BACKUP_TIMESTAMP = longPreferencesKey("last_backup_timestamp")
         val LAST_MODELS_FETCH_FINGERPRINT = stringPreferencesKey("last_models_fetch_fingerprint")
-        val MCP_SERVERS_JSON = stringPreferencesKey("mcp_servers_json")
-        val MCP_DISABLED_TOOLS = stringPreferencesKey("mcp_disabled_tools")
     }
+        val CLOCK_ACCESS_ENABLED = booleanPreferencesKey("clock_access_enabled")
+        val ROOT_SHELL_ENABLED = booleanPreferencesKey("root_shell_enabled")
 
     val selectedModel: Flow<String> = context.dataStore.data.map { it[SELECTED_MODEL] ?: Constants.EXAMPLE_MODEL_ID }
     
@@ -268,6 +268,8 @@ class SettingsManager(private val context: Context) {
     val accessSavedMemories: Flow<Boolean> = context.dataStore.data.map { it[ACCESS_SAVED_MEMORIES] ?: true }
     val accessActiveMemory: Flow<Boolean> = context.dataStore.data.map { it[ACCESS_ACTIVE_MEMORY] ?: true }
     val ragSearchEnabled: Flow<Boolean> = context.dataStore.data.map { it[RAG_SEARCH_ENABLED] ?: false }
+    val clockAccessEnabled: Flow<Boolean> = context.dataStore.data.map { it[CLOCK_ACCESS_ENABLED] ?: true }
+    val rootShellEnabled: Flow<Boolean> = context.dataStore.data.map { it[ROOT_SHELL_ENABLED] ?: false }
     val modelSearchMethod: Flow<String> = context.dataStore.data.map { it[MODEL_SEARCH_METHOD] ?: "keyword" }
     val manualSearchMethod: Flow<String> = context.dataStore.data.map { it[MANUAL_SEARCH_METHOD] ?: "keyword" }
     val embeddingModels: Flow<List<EmbeddingModelConfig>> = context.dataStore.data.map { pref ->
@@ -694,6 +696,8 @@ class SettingsManager(private val context: Context) {
     }
 
     suspend fun saveSandboxEnabled(enabled: Boolean) {
+    suspend fun saveClockAccessEnabled(enabled: Boolean) { context.dataStore.edit { it[CLOCK_ACCESS_ENABLED] = enabled } }
+    suspend fun saveRootShellEnabled(enabled: Boolean) { context.dataStore.edit { it[ROOT_SHELL_ENABLED] = enabled } }
         context.dataStore.edit { it[SANDBOX_ENABLED] = enabled }
     }
 
@@ -780,24 +784,3 @@ class SettingsManager(private val context: Context) {
         context.dataStore.edit { it[LAST_MODELS_FETCH_FINGERPRINT] = fingerprint }
     }
 
-    @Volatile
-    var mcpServersJson: String = ""
-
-    @Volatile
-    var mcpDisabledTools: String = ""
-
-    suspend fun loadMcpServers() {
-        mcpServersJson = context.dataStore.data.first()[MCP_SERVERS_JSON] ?: ""
-        mcpDisabledTools = context.dataStore.data.first()[MCP_DISABLED_TOOLS] ?: ""
-    }
-
-    suspend fun saveMcpServers(json: String) {
-        mcpServersJson = json
-        context.dataStore.edit { it[MCP_SERVERS_JSON] = json }
-    }
-
-    suspend fun saveMcpDisabledTools(json: String) {
-        mcpDisabledTools = json
-        context.dataStore.edit { it[MCP_DISABLED_TOOLS] = json }
-    }
-}

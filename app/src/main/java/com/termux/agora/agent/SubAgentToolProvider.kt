@@ -27,7 +27,7 @@ class SubAgentToolProvider(
                     "The sub-agent runs ls/cat/rg/find on the actual device filesystem — do NOT feed it directory listings as text. " +
                     "Returns: exact file path + quoted content. " +
                     "Use when: you need to locate where something is defined without reading files yourself. " +
-                    "Example: path=\"/sdcard/Documents/homelab/agora/Agora/app/src/main/java/com/termux/agora/mcp/\", target=\"McpClient class\". " +
+                    "Example: path=\"/sdcard/Documents/homelab/agora/Agora/app/src/main/java/com/termux/agora/sandbox/\", target=\"TermuxSandboxManager class\". " +
                     "Example: path=\"~/homelab/android-media-stack/Kai/\", target=\"TermuxSandboxController\".",
                 parameters = ToolParameters(
                     properties = mapOf(

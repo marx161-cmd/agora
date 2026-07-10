@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.util.Collections
 
 /**
- * Coordinates user confirmation of shell commands issued by remote MCP / shell servers.
+ * Coordinates user confirmation of shell commands issued by remote shell servers.
  *
  * Owns the pending-confirmation [StateFlow], the per-session trust set, and the
  * suspend/await handshake between the generation pipeline (which asks) and the UI

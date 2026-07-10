@@ -13,6 +13,7 @@ import com.termux.agora.sandbox.SandboxManagerFactory
 import com.termux.agora.sandbox.TermuxSandboxManagerFactory
 import com.termux.agora.viewmodel.ChatViewModel
 import com.termux.agora.viewmodel.ChatViewModelFactory
+import kotlinx.coroutines.flow.first
 
 /**
  * Centralized dependency container (manual DI).
@@ -52,7 +53,13 @@ class AppContainer(private val appContext: Context) {
     // ── Sandbox (Termux-backed) ───────────────────────────
 
     val sandboxManagerFactory: SandboxManagerFactory by lazy {
-        TermuxSandboxManagerFactory(appContext)
+        TermuxSandboxManagerFactory(appContext) {
+            runCatching {
+                kotlinx.coroutines.runBlocking {
+                    settingsManager.rootShellEnabled.first()
+                }
+            }.getOrDefault(false)
+        }
     }
 
     // ── Auto Backup ───────────────────────────────────────────

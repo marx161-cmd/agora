@@ -55,12 +55,20 @@ internal fun ComposerSendButton(
             composer.pendingSend = false
         }
     }
-    val canSend = (textFieldState.text.isNotBlank() || composer.selectedAttachments.isNotEmpty()) && !isLoading && isModelValid && !isSwitching
+    val hasText = textFieldState.text.isNotBlank() || composer.selectedAttachments.isNotEmpty()
+    val canSend = hasText && isModelValid && !isSwitching
     val isActionable = (isLoading || canSend || composer.pendingSend) && !isSwitching
     FloatingActionButton(
         onClick = {
             if (isSwitching) return@FloatingActionButton
-            if (isLoading) onStopGeneration()
+            if (isLoading && !hasText) onStopGeneration()
+            else if (isLoading && hasText) {
+                if (onSendMessage(textFieldState.text.toString(), composer.selectedAttachments)) {
+                    composer.clearAttachments()
+                    textFieldState.edit { replace(0, length, "") }
+                    onCollapse()
+                }
+            }
             else if (composer.pendingSend) {
                 haptics.selection()
                 composer.pendingSend = false
@@ -86,7 +94,8 @@ internal fun ComposerSendButton(
     ) {
         val fabIcon = when {
             composer.pendingSend -> "pending"
-            isLoading -> "stop"
+            isLoading && !hasText -> "stop"
+            isLoading && hasText -> "send"
             else -> "send"
         }
         AnimatedContent(

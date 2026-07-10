@@ -75,6 +75,12 @@ class MessageGenerationController(
 ) {
     private val generationManager: GenerationManager get() = generationManagerProvider()
 
+    // ── Pending message queue (queued while AI is busy) ──
+    private val _pendingMessages = MutableStateFlow<List<String>>(emptyList())
+    val pendingMessages: StateFlow<List<String>> = _pendingMessages.asStateFlow()
+    private val pendingMessageMutex = kotlinx.coroutines.sync.Mutex()
+
+
     // ════════════════════════════════════════════════════════════════════
     // deleteMessage
     // ════════════════════════════════════════════════════════════════════
@@ -307,6 +313,7 @@ class MessageGenerationController(
             effectiveSettings, currentId
         )
         try {
+            generationManager.onDrainPendingMessage = { drainPendingMessage() }
             generationManager.generate(
                 conversationId = currentId,
                 modelMessageId = modelMessageId,
@@ -320,6 +327,7 @@ class MessageGenerationController(
                 callbacks = session.callbacksFor(uiToken, persistId)
             )
         } catch (e: CancellationException) {
+            generationManager.onDrainPendingMessage = null;
             throw e
         } catch (e: Exception) {
             DebugLog.e("AgoraVM", "Generation failed in $callerTag", e)
@@ -396,7 +404,10 @@ class MessageGenerationController(
     // ════════════════════════════════════════════════════════════════════
 
     fun sendMessage(text: String, images: List<String> = emptyList(), attachments: List<SelectedAttachment> = emptyList()): Boolean {
-        if (!session.sendGate.compareAndSet(false, true)) return false
+        if (!session.sendGate.compareAndSet(false, true)) {
+            enqueuePendingMessage(text)
+            return true
+        }
         var committed = false
         try {
         val modelId = currentActiveModel.value
@@ -599,4 +610,24 @@ class MessageGenerationController(
             }
         }
     }
+
+    // ── Pending message queue helpers ──
+
+    private fun enqueuePendingMessage(text: String) {
+        _pendingMessages.update { it + text }
+    }
+
+    fun cancelPendingMessage(index: Int) {
+        _pendingMessages.update { list ->
+            if (index in list.indices) list.toMutableList().apply { removeAt(index) } else list
+        }
+    }
+
+    suspend fun drainPendingMessage(): String? = pendingMessageMutex.withLock {
+        val queued = _pendingMessages.value
+        if (queued.isEmpty()) return@withLock null
+        _pendingMessages.value = emptyList()
+        queued.joinToString("\n\n")
+    }
+
 }

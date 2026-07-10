@@ -779,7 +779,9 @@ fun ChatApp(
                         onTogglePdfSelection = onTogglePdfSelection,
                         onInitPdfSelection = onInitPdfSelection,
                         fullScreenViewerUrls = fullScreenViewerUrls,
-                        onAdvancedClick = { showAdvancedDialog = true }
+                        onAdvancedClick = { showAdvancedDialog = true },
+                        pendingMessages = viewModel.pendingMessages.collectAsState().value,
+                        onCancelPendingMessage = { index -> viewModel.cancelPendingMessage(index) }
                     )
                 }
             }

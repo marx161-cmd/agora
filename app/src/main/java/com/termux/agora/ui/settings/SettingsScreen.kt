@@ -177,7 +177,6 @@ private val settingsGroups = listOf(
     SettingsGroupData(titleRes = R.string.settings_group_tools, items = listOf(
         SettingsCategory("websearch", R.string.settings_web_search, R.string.settings_web_search_desc, Icons.Default.Language),
         SettingsCategory("search", R.string.search_title, R.string.search_desc, Icons.Default.Search),
-        SettingsCategory("mcp", R.string.mcp_title, R.string.mcp_desc, Icons.Default.Hub),
         SettingsCategory("sandbox", R.string.sandbox_title, R.string.sandbox_desc, Icons.Default.Devices),
         SettingsCategory("shell", R.string.shell_title, R.string.shell_desc, Icons.Default.Terminal),
     )),
@@ -241,7 +240,6 @@ fun SettingsScreen(viewModel: ChatViewModel, onBack: () -> Unit) {
                 "datacontrol" -> SettingsDataControlPage(viewModel, onBack = { selectedCategory = null })
                 "appearance" -> SettingsAppearancePage(viewModel, onBack = { selectedCategory = null })
                 "about" -> SettingsAboutPage(viewModel, onBack = { selectedCategory = null })
-                "mcp" -> SettingsMcpPage(viewModel, onBack = { selectedCategory = null })
                 else -> {
                     CollapsingSettingsLazyScaffold(
                         title = stringResource(R.string.settings_title),

@@ -181,15 +181,18 @@ class GenerationRequestBuilder(
         val includeActiveMemory = settings.accessActiveMemory.value
         val modelId = ModelId.parse(currentActiveModel.value).modelName
 
+        val clockOk = settings.clockAccessEnabled.value
         val sdf = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
         val dateSdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
         val now = java.util.Date()
+        val timeStr = if (clockOk) sdf.format(now) else ""
+        val dateStr = if (clockOk) dateSdf.format(now) else ""
 
         val runtimeValues = mapOf(
-            PredefinedVariables.TIME to sdf.format(now),
-            PredefinedVariables.DATE to dateSdf.format(now),
-            PredefinedVariables.SENT_TIME to sdf.format(now),
-            PredefinedVariables.SENT_DATE to dateSdf.format(now),
+            PredefinedVariables.TIME to timeStr,
+            PredefinedVariables.DATE to dateStr,
+            PredefinedVariables.SENT_TIME to timeStr,
+            PredefinedVariables.SENT_DATE to dateStr,
             PredefinedVariables.MODEL_ID to modelId,
             PredefinedVariables.ACTIVE_MEMORY to if (includeActiveMemory && activeMemory.isNotBlank()) activeMemory else ""
         )

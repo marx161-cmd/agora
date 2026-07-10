@@ -104,18 +104,6 @@ class ChatViewModel(
     private val localProvider = LocalProvider(appContext, settings)
     private val liteRTProvider = com.termux.agora.api.litert.LiteRTProvider(appContext)
 
-    internal val mcpServerManager = com.termux.agora.mcp.McpServerManager().also { mgr ->
-        mgr.setPersistence(
-            read = { settingsManager.mcpServersJson },
-            write = { json -> settingsManager.mcpServersJson = json; viewModelScope.launch { settingsManager.saveMcpServers(json) } }
-        )
-        mgr.setToolPersistence(
-            read = { settingsManager.mcpDisabledTools },
-            write = { json -> settingsManager.mcpDisabledTools = json; viewModelScope.launch { settingsManager.saveMcpDisabledTools(json) } }
-        )
-    }
-    private val mcpToolProvider = com.termux.agora.mcp.McpToolProvider(mcpServerManager)
-
     init { com.termux.agora.embedding.npu.NpuEmbeddingEngine.init(appContext) }
 
     val phoneRagEngine = com.termux.agora.embedding.npu.PhoneRagEngine(appContext)
@@ -269,11 +257,9 @@ class ChatViewModel(
         // Keep the provider map and cached model lists consistent with settings.
         providerRegistry.launchSyncJobs()
 
-        // Load persisted MCP server configs and reconnect
+        // Load persisted shell server configs
         viewModelScope.launch {
             try {
-                settingsManager.loadMcpServers()
-                mcpServerManager.connectEnabledServers()
             } catch (_: Exception) {}
 
             try {
@@ -300,7 +286,6 @@ class ChatViewModel(
             providers = providerRegistry.all,
             context = appContext,
             sandboxFactory = sandboxFactory,
-            mcpToolProvider = mcpToolProvider,
             phoneRagToolProvider = phoneRagToolProvider,
             subAgentToolProvider = subAgentToolProvider
         ).also { gm ->
@@ -430,6 +415,11 @@ class ChatViewModel(
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
     private val _generatingInConversationId = MutableStateFlow<String?>(null)
+
+    /** Pending user messages queued while AI is busy processing. */
+    val pendingMessages: StateFlow<List<String>> get() = generationController.pendingMessages
+    fun cancelPendingMessage(index: Int) = generationController.cancelPendingMessage(index)
+
     val generatingInConversationId: StateFlow<String?> = _generatingInConversationId.asStateFlow()
 
     /** Race-free generation lifecycle: IO scope, current job, send gate, stop/persist tokens. */

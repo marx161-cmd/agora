@@ -59,6 +59,7 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             key(sandboxEntryCount) {
                 SettingsSandboxPage(
                     sandboxManager = viewModel.sandboxManager!!,
+                    settings = viewModel.settings,
                     onBack = { showSandboxMgmt = false },
                     showDocFab = showDocFab
                 )
