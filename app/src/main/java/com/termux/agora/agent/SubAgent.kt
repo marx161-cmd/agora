@@ -16,8 +16,24 @@ private val ANSWER_RE = Regex("""(?i)^ANSWER:\s*(.+)""", RegexOption.DOT_MATCHES
 private val ALLOWED = setOf("ls", "cat", "rg", "find")
 private val THINK = Regex("<think>.*?</think>", RegexOption.DOT_MATCHES_ALL)
 
-// Fast NPU dispatch libraries live here (not the APK-bundled slow ones)
-private val DISPATCH_DIR = "/data/data/com.termux/files/home/dispatch_libs"
+// /data/local/tmp/agora carries the full tachyon NPU toolchain (tachyon_core, tachyon_dsp_core,
+// edgetpu_tachyon.google, etc.) that the dispatch lib dlopens as siblings at init — dispatch_libs
+// only has 2 files and fails NPU init silently if picked. Prefer the complete dir first.
+private val DISPATCH_DIR_CANDIDATES = listOf(
+    "/system/lib64/agora",
+    "/data/local/tmp/agora",
+    "/data/data/com.termux/files/home/dispatch_libs",
+)
+private val EXTERNAL_WORKER_CANDIDATES = listOf(
+    "/system/bin/agora/libpoll_e_worker.so",
+    "/data/local/tmp/agora/libpoll_e_worker.so",
+    "/data/local/tmp/libpoll_e_worker.so",
+)
+private val MODEL_PATH_CANDIDATES = listOf(
+    "/data/data/com.termux/files/home/litert_models/gemma3-1b-it-tensor-g5-ekv4096.litertlm",
+    "/data/data/com.termux/files/home/litert_models/gemma3-1b-it-tensor-g5.litertlm",
+    "/data/local/tmp/gemma3-1b-it-tensor-g5.litertlm",
+)
 
 private val BASE_PROMPT = """
 You are a focused search agent. Run ONE allowlisted shell command per response, or reply ANSWER: {your answer}.
@@ -80,12 +96,15 @@ STRATEGY:
 
 class SubAgent(private val context: Context, private val sandboxFactory: SandboxManagerFactory) {
 
-    private val modelPath = "/data/local/tmp/gemma3-1b-it-tensor-g5.litertlm"
+    private val modelPath: String
+        get() = MODEL_PATH_CANDIDATES.firstOrNull { File(it).exists() } ?: MODEL_PATH_CANDIDATES.first()
     @Volatile private var residentWorker: WorkerHandle? = null
     @Volatile private var activeReader: Thread? = null
     private val workerLock = Any()
 
-    fun isAvailable(): Boolean = File(DISPATCH_DIR).isDirectory && workerBinary().let { File(it).exists() }
+    fun isAvailable(): Boolean = dispatchDir() != null &&
+        File(modelPath).exists() &&
+        workerBinary().let { File(it).canExecute() }
 
     suspend fun run(framework: String, prompt: String): String = withContext(Dispatchers.IO) {
         val sandbox = sandboxFactory.create()
@@ -125,15 +144,19 @@ class SubAgent(private val context: Context, private val sandboxFactory: Sandbox
         if (!File(binary).exists()) return null
 
         return try {
+            val dispatchDir = dispatchDir() ?: return null
             val pb = ProcessBuilder(
                 binary,
                 "--backend=npu",
-                "--litert_dispatch_lib_dir=$DISPATCH_DIR",
+                "--litert_dispatch_lib_dir=$dispatchDir",
                 "--model_path=$modelPath",
                 "--poll_e_worker",
                 "--poll_e_max_output_tokens=50",
             )
-            pb.environment()["LD_LIBRARY_PATH"] = "$nativeLibDir:$DISPATCH_DIR:/vendor/lib64"
+            val workerLibDir = File(binary).parent ?: nativeLibDir
+            // dispatchDir first so its complete tachyon toolchain resolves before any
+            // APK-bundled duplicate/partial copies of the same lib names.
+            pb.environment()["LD_LIBRARY_PATH"] = "$dispatchDir:$workerLibDir:$nativeLibDir"
             pb.redirectErrorStream(true)
 
             val process = pb.start()
@@ -276,7 +299,15 @@ class SubAgent(private val context: Context, private val sandboxFactory: Sandbox
 
     private fun workerBinary(): String {
         val nativeLibDir = context.applicationInfo.nativeLibraryDir
-        return "$nativeLibDir/libpoll_e_worker.so"
+        return File(nativeLibDir, "libpoll_e_worker.so")
+            .takeIf { it.canExecute() }
+            ?.absolutePath
+            ?: EXTERNAL_WORKER_CANDIDATES.firstOrNull { File(it).canExecute() }
+            ?: File(nativeLibDir, "libpoll_e_worker.so").absolutePath
+    }
+
+    private fun dispatchDir(): String? = DISPATCH_DIR_CANDIDATES.firstOrNull { dir ->
+        File(dir, "libLiteRtDispatch_GoogleTensor.so").exists()
     }
 
     private data class WorkerHandle(

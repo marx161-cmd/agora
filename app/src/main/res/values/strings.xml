@@ -297,6 +297,10 @@
     <string name="gen_presence_penalty_desc">Encourage topic diversity (-2.0 to 2.0)</string>
     <string name="gen_default_value">Default</string>
     <string name="gen_reset">Reset</string>
+    <string name="lora_disinhibition">Disinhibition LoRA</string>
+    <string name="lora_disinhibition_desc">Send adapter id 0 to compatible llama-control providers.</string>
+    <string name="lora_abliteration">Abliteration LoRA</string>
+    <string name="lora_abliteration_desc">Send adapter id 1 to compatible llama-control providers.</string>
     <string name="generation_params">Default Generation Parameters</string>
     <string name="default_thinking">Default Thinking</string>
     <string name="gen_thinking_enabled">Thinking</string>
@@ -366,10 +370,6 @@
     <string name="web_search_advanced">Advanced</string>
     <string name="web_search_searxng_url">SearXNG Base URL</string>
     <string name="web_search_searxng_url_hint">https://searx.be</string>
-
-    <!-- Settings - MCP Page -->
-    <string name="mcp_title">MCP Servers</string>
-    <string name="mcp_desc">Connect external tool servers via Model Context Protocol</string>
 
     <!-- Settings - Shell Page -->
     <string name="shell_title">Shell</string>

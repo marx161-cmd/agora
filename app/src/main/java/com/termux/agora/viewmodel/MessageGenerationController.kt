@@ -23,6 +23,7 @@ import com.termux.agora.util.DebugLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -314,6 +315,7 @@ class MessageGenerationController(
         )
         try {
             generationManager.onDrainPendingMessage = { drainPendingMessage() }
+            generationManager.onHasPendingMessage = { _pendingMessages.value.isNotEmpty() }
             generationManager.generate(
                 conversationId = currentId,
                 modelMessageId = modelMessageId,
@@ -327,7 +329,8 @@ class MessageGenerationController(
                 callbacks = session.callbacksFor(uiToken, persistId)
             )
         } catch (e: CancellationException) {
-            generationManager.onDrainPendingMessage = null;
+            generationManager.onDrainPendingMessage = null
+            generationManager.onHasPendingMessage = null
             throw e
         } catch (e: Exception) {
             DebugLog.e("AgoraVM", "Generation failed in $callerTag", e)

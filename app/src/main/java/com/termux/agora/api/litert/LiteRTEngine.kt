@@ -156,6 +156,8 @@ class LiteRTEngine(private val context: Context) {
         private set
     @Volatile var isDownloading = false
         private set
+    @Volatile var lastInitError: String? = null
+        private set
 
     private val modelStorageDir: File
         get() = File(context.filesDir, "litert_models").also { it.mkdirs() }
@@ -170,13 +172,14 @@ class LiteRTEngine(private val context: Context) {
     private val npuDispatchLibDir: String?
         get() {
             val candidates = listOf(
-                "$TERMUX_HOME",
+                "/system/lib64/agora",
+                "$TERMUX_HOME/dispatch_libs",
+                "/data/local/tmp/agora",
                 "/data/local/tmp",
-                "/vendor/lib64",
                 context.applicationInfo.nativeLibraryDir,
             )
             return candidates.firstOrNull { dir ->
-                File(dir).let { it.isDirectory && it.listFiles()?.any { f -> f.name.startsWith("liblitert") } == true }
+                File(dir).let { it.isDirectory && it.listFiles()?.any { f -> f.name.startsWith("libLiteRtDispatch") } == true }
             }
         }
 
@@ -186,7 +189,10 @@ class LiteRTEngine(private val context: Context) {
             if (currentModelId == model.id && isReady) return@withContext true
             try {
                 val modelFile = File(model.filePath)
-                if (!modelFile.exists() || modelFile.length() < 1_000_000) return@withContext false
+                if (!modelFile.exists() || modelFile.length() < 1_000_000) {
+                    lastInitError = "Model file missing or too small: ${model.filePath}"
+                    return@withContext false
+                }
 
                 release()
 
@@ -194,7 +200,10 @@ class LiteRTEngine(private val context: Context) {
                 delay(750.milliseconds)
 
                 val availMem = getAvailableMemoryBytes()
-                if (availMem < 512L * 1024 * 1024) return@withContext false
+                if (availMem < 512L * 1024 * 1024) {
+                    lastInitError = "Not enough available memory (${availMem / (1024 * 1024)}MB free, need 512MB)"
+                    return@withContext false
+                }
 
                 fun initWithBackend(backend: Backend, maxTokens: Int?): Engine {
                     val config = EngineConfig(
@@ -213,23 +222,31 @@ class LiteRTEngine(private val context: Context) {
                 }
                 val dispatchDir = if (isNpuModel) npuDispatchLibDir else null
 
-                fun createEngine(): Engine = try {
-                    if (isNpuModel && dispatchDir != null) {
-                        try {
-                            initWithBackend(Backend.NPU(dispatchDir), requestedTokens).also { currentBackendMode = "NPU" }
+                // NPU models are NPU-or-nothing by design: no silent GPU/CPU degrade.
+                // A real hard failure here is correct behavior, not a bug to paper over.
+                fun createEngine(): Engine {
+                    if (isNpuModel) {
+                        val dir = dispatchDir
+                            ?: throw IllegalStateException("No NPU dispatch dir found for NPU model ${model.id} (path=${model.filePath})")
+                        return try {
+                            initWithBackend(Backend.NPU(dir), requestedTokens).also { currentBackendMode = "NPU" }
                         } catch (e: Exception) {
-                            initWithBackend(Backend.GPU(), requestedTokens).also { currentBackendMode = "GPU (NPU fallback)" }
+                            android.util.Log.e("LiteRTEngine", "NPU backend init failed for ${model.id} (dispatchDir=$dir) — no fallback, aborting", e)
+                            throw e
                         }
-                    } else {
-                        initWithBackend(Backend.GPU(), requestedTokens).also { currentBackendMode = "GPU" }
                     }
-                } catch (e: Exception) {
-                    try {
-                        initWithBackend(Backend.CPU(), requestedTokens).also { currentBackendMode = "CPU" }
-                    } catch (e2: Exception) {
-                        if (requestedTokens != null && isContextTokenFailure(e2)) {
-                            initWithBackend(Backend.CPU(), null).also { currentBackendMode = "CPU" }
-                        } else throw e2
+                    return try {
+                        initWithBackend(Backend.GPU(), requestedTokens).also { currentBackendMode = "GPU" }
+                    } catch (e: Exception) {
+                        android.util.Log.e("LiteRTEngine", "GPU backend init failed, falling back to CPU", e)
+                        try {
+                            initWithBackend(Backend.CPU(), requestedTokens).also { currentBackendMode = "CPU" }
+                        } catch (e2: Exception) {
+                            android.util.Log.e("LiteRTEngine", "CPU backend init failed (requestedTokens=$requestedTokens)", e2)
+                            if (requestedTokens != null && isContextTokenFailure(e2)) {
+                                initWithBackend(Backend.CPU(), null).also { currentBackendMode = "CPU" }
+                            } else throw e2
+                        }
                     }
                 }
                 val newEngine = createEngine()
@@ -238,8 +255,12 @@ class LiteRTEngine(private val context: Context) {
                 conversation = newEngine.createConversation(ConversationConfig())
                 currentModelId = model.id
                 isReady = true
+                lastInitError = null
                 true
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                val msg = "${e::class.simpleName}: ${e.message ?: "(no message)"}"
+                android.util.Log.e("LiteRTEngine", "initialize() failed for model=${model.id} path=${model.filePath} isNpuModel=${model.filePath.lowercase().let { "g5" in it || "tensor" in it || "npu" in it || it.startsWith("/data/local/tmp/") }} dispatchDir=$npuDispatchLibDir", e)
+                lastInitError = msg
                 isReady = false
                 false
             }

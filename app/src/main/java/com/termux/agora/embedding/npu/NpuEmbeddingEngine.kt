@@ -19,14 +19,25 @@ object NpuEmbeddingEngine {
     private var workerWriter: PrintWriter? = null
     private var workerReader: BufferedReader? = null
 
-    val MODEL_PATH = "/data/local/tmp/embeddinggemma/model.tflite"
-    val TOKENIZER_PATH = "/data/local/tmp/embeddinggemma/sentencepiece.model"
+    val MODEL_PATH: String
+        get() = firstExisting(
+            "$TERMUX_MODELS_DIR/embeddinggemma/model.tflite",
+            "/data/local/tmp/embeddinggemma/model.tflite",
+        )
+    val TOKENIZER_PATH: String
+        get() = firstExisting(
+            "$TERMUX_MODELS_DIR/embeddinggemma/sentencepiece.model",
+            "/data/local/tmp/embeddinggemma/sentencepiece.model",
+        )
     const val EXTERNAL_WORKER_PATH = "/data/local/tmp/embeddinggemma/embeddinggemma_npu_probe"
-    const val EXTERNAL_DISPATCH_DIR = "/data/local/tmp"
+    private const val SYSTEM_WORKER_PATH = "/system/bin/agora/libembeddinggemma_npu_worker.so"
     const val WORKER_NAME = "libembeddinggemma_npu_worker.so"
     const val DISPATCH_LIB = "libLiteRtDispatch_GoogleTensor.so"
+    private const val SYSTEM_DISPATCH_DIR = "/system/lib64/agora"
     const val SIGNATURE = "embed_512"
     const val DIMENSIONS = 768
+    private const val TERMUX_HOME = "/data/data/com.termux/files/home"
+    private const val TERMUX_MODELS_DIR = "$TERMUX_HOME/litert_models"
 
     fun init(ctx: Context) {
         context = ctx.applicationContext
@@ -36,7 +47,7 @@ object NpuEmbeddingEngine {
         val ctx = context ?: return false
         return File(MODEL_PATH).exists() &&
             File(TOKENIZER_PATH).exists() &&
-            workerPath(ctx).let { File(it).exists() || File(EXTERNAL_WORKER_PATH).canExecute() }
+            File(workerPath(ctx)).canExecute()
     }
 
     fun embedBatch(texts: List<String>): List<FloatArray?> = texts.map { embed(it) }
@@ -95,18 +106,20 @@ object NpuEmbeddingEngine {
             "--text_file=${input.absolutePath}",
             "--output_file=${outputFile.absolutePath}"
         )
-        builder.environment()["LD_LIBRARY_PATH"] = "$dipatchDir:/vendor/lib64"
+        builder.environment()["LD_LIBRARY_PATH"] = dipatchDir
         builder.redirectErrorStream(true)
 
         val process = builder.start()
-        process.inputStream.bufferedReader().use { it.readText() }
+        val output = process.inputStream.bufferedReader().use { it.readText().trim() }
         val finished = process.waitFor(5, TimeUnit.MINUTES)
         if (!finished) {
             process.destroyForcibly()
             throw IllegalStateException("embedding worker timed out")
         }
         if (process.exitValue() != 0 || !outputFile.isFile || outputFile.length() == 0L) {
-            throw IllegalStateException("embedding worker failed exit=${process.exitValue()}")
+            throw IllegalStateException(
+                "embedding worker failed exit=${process.exitValue()} output=${output.takeLast(4096)}"
+            )
         }
         return parseEmbedding(outputFile.readText().trim())
     }
@@ -137,7 +150,7 @@ object NpuEmbeddingEngine {
             "--tokenizer_path=$TOKENIZER_PATH",
             "--worker"
         )
-        builder.environment()["LD_LIBRARY_PATH"] = "$dipatchDir:/vendor/lib64"
+        builder.environment()["LD_LIBRARY_PATH"] = dipatchDir
         builder.redirectErrorStream(true)
 
         workerProcess = builder.start()
@@ -166,13 +179,30 @@ object NpuEmbeddingEngine {
 
     private fun workerPath(ctx: Context): String {
         val libDir = ctx.applicationInfo.nativeLibraryDir
-        return File(libDir, WORKER_NAME).takeIf { it.exists() }?.absolutePath
+        return File(libDir, WORKER_NAME).takeIf { it.canExecute() }?.absolutePath
+            ?: File(SYSTEM_WORKER_PATH).takeIf { it.canExecute() }?.absolutePath
             ?: EXTERNAL_WORKER_PATH
     }
 
-    private fun dispatchDir(ctx: Context): String {
-        val libDir = ctx.applicationInfo.nativeLibraryDir
-        return File(libDir, DISPATCH_LIB).takeIf { it.exists() }?.absolutePath?.let { libDir }
-            ?: EXTERNAL_DISPATCH_DIR
-    }
+    // This worker runs as a separate spawned process (ProcessBuilder), so it needs the
+    // *complete* tachyon toolchain reachable via LD_LIBRARY_PATH — /data/local/tmp/agora has
+    // that full set. The APK's own nativeLibraryDir intentionally does NOT bundle
+    // libedgetpu_tachyon.google.so and friends (see LiteRTEngine.kt): a JNI-loaded copy from
+    // there gets a restricted Android linker namespace that can't resolve their own transitive
+    // deps, breaking the in-process Gemma NPU path. Keep this worker off nativeLibraryDir so
+    // that fix stays intact.
+    private fun dispatchDir(ctx: Context): String =
+        firstExistingDir(
+            SYSTEM_DISPATCH_DIR,
+            "/data/local/tmp/agora",
+            "$TERMUX_HOME/dispatch_libs",
+            "/data/local/tmp",
+            ctx.applicationInfo.nativeLibraryDir,
+        )
+
+    private fun firstExisting(vararg paths: String): String =
+        paths.firstOrNull { File(it).exists() } ?: paths.first()
+
+    private fun firstExistingDir(vararg paths: String): String =
+        paths.firstOrNull { File(it, DISPATCH_LIB).exists() } ?: paths.first()
 }

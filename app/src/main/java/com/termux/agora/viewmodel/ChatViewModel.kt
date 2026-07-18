@@ -218,7 +218,7 @@ class ChatViewModel(
                 val lastMsgs = messages.takeLast(10).map { msg ->
                     com.termux.agora.api.dynamicbar.ChatDynamicBar.ChatMsg(
                         content = msg.text,
-                        isFromUser = msg.sender == "user",
+                        isFromUser = msg.participant == Participant.USER,
                         timestamp = msg.timestamp,
                     )
                 }

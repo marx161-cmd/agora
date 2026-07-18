@@ -57,7 +57,9 @@ data class GenerationConfig(
     val maxTokens: Int? = null,
     val topP: Float? = null,
     val frequencyPenalty: Float? = null,
-    val presencePenalty: Float? = null
+    val presencePenalty: Float? = null,
+    val loraDisinhibitionEnabled: Boolean = false,
+    val loraAbliterationEnabled: Boolean = false
 )
 
 data class GenerationContext(
@@ -147,6 +149,10 @@ class GenerationManager(
     /** Called before each tool-round API call. Returns a pending user message
      *  to inject into the conversation, or null if nothing is queued. */
     var onDrainPendingMessage: (suspend () -> String?)? = null
+    /** Peek-only check for [onDrainPendingMessage] — lets the generation loop know a
+     *  steering message is queued even on a turn with no tool calls, so it isn't
+     *  silently dropped. */
+    var onHasPendingMessage: (() -> Boolean)? = null
 
     private val memoryToolProvider = MemoryToolProvider(memoryManager)
     private val webSearchToolProvider = WebSearchToolProvider()
@@ -397,7 +403,9 @@ class GenerationManager(
             maxTokens = config.maxTokens,
             topP = config.topP,
             frequencyPenalty = config.frequencyPenalty,
-            presencePenalty = config.presencePenalty
+            presencePenalty = config.presencePenalty,
+            loraDisinhibitionEnabled = config.loraDisinhibitionEnabled,
+            loraAbliterationEnabled = config.loraAbliterationEnabled
         )
         return Pair(currentPath, providerConfig)
     }
@@ -664,54 +672,59 @@ class GenerationManager(
             var toolRound = 0
             toolPath = currentPath
 
-            while (toolCallDataList.isNotEmpty() && currentStatus != MessageStatus.ERROR && currentCoroutineContext().isActive) {
+            while (
+                (toolCallDataList.isNotEmpty() || onHasPendingMessage?.invoke() == true) &&
+                currentStatus != MessageStatus.ERROR && currentCoroutineContext().isActive
+            ) {
                 toolRound++
-                val roundToolList = roundToolSegments.toList()
-                roundToolSegments.clear()
-                val thoughtSegs = segments.filter { it.type == "thought" }
-                val txedSegments = if (thoughtSegs.isNotEmpty()) thoughtSegs + roundToolList else roundToolList
-                val prevLastId = if (toolRound == 1) modelMessageId else toolPath.lastOrNull()?.id
-                val toolMsgId = "${Constants.TOOL_MSG_PREFIX}${UUID.randomUUID()}"
-                val toolMsgSegs = txedSegments.ifEmpty { null }
                 val tcds = toolCallDataList
-                val allSegmentsJson = Json.encodeToString(toolMsgSegs ?: tcds.map { tc ->
-                    MessageSegment(type = "tool", toolName = tc.toolName, toolArgs = tc.arguments, toolResult = tc.result, signature = tc.signature, toolCallId = tc.toolCallId)
-                })
-                val resultMsgs = tcds.map { tcData ->
-                    val rid = "${Constants.RESULT_MSG_PREFIX}${UUID.randomUUID()}"
-                    val displayText = SearchResultFormatter.format(tcData.result, context)
-                    rid to ChatMessage(
-                        id = rid, parentId = toolMsgId,
-                        text = displayText,
-                        participant = Participant.USER, status = MessageStatus.SUCCESS,
-                        toolCall = tcData
-                    )
-                }
-                toolPath = toolPath.toMutableList().apply {
-                    add(ChatMessage(
-                        id = toolMsgId, parentId = prevLastId,
-                        text = "", participant = Participant.MODEL,
-                        status = MessageStatus.SUCCESS, toolCall = tcds.first(),
-                        segments = toolMsgSegs
-                    ))
-                    for ((_, msg) in resultMsgs) add(msg)
-                }
-                conversations.upsertMessage(MessageEntity(
-                    id = toolMsgId, conversationId = conversationId, parentId = prevLastId,
-                    text = "", thoughts = null, status = MessageStatus.SUCCESS,
-                    participant = Participant.MODEL, timestamp = System.currentTimeMillis(),
-                    toolCallJson = allSegmentsJson
-                ))
-                for ((index, entry) in resultMsgs.withIndex()) {
-                    val (rid, _) = entry
-                    conversations.upsertMessage(MessageEntity(
-                        id = rid, conversationId = conversationId, parentId = toolMsgId,
-                        text = tcds[index].result, thoughts = null, status = MessageStatus.SUCCESS,
-                        participant = Participant.USER, timestamp = System.currentTimeMillis(),
-                        toolCallJson = Json.encodeToString(listOf(
-                            MessageSegment(type = "tool", toolName = tcds[index].toolName, toolArgs = tcds[index].arguments, toolResult = tcds[index].result, signature = tcds[index].signature, toolCallId = tcds[index].toolCallId)
+                if (tcds.isNotEmpty()) {
+                    val roundToolList = roundToolSegments.toList()
+                    roundToolSegments.clear()
+                    val thoughtSegs = segments.filter { it.type == "thought" }
+                    val txedSegments = if (thoughtSegs.isNotEmpty()) thoughtSegs + roundToolList else roundToolList
+                    val prevLastId = if (toolRound == 1) modelMessageId else toolPath.lastOrNull()?.id
+                    val toolMsgId = "${Constants.TOOL_MSG_PREFIX}${UUID.randomUUID()}"
+                    val toolMsgSegs = txedSegments.ifEmpty { null }
+                    val allSegmentsJson = Json.encodeToString(toolMsgSegs ?: tcds.map { tc ->
+                        MessageSegment(type = "tool", toolName = tc.toolName, toolArgs = tc.arguments, toolResult = tc.result, signature = tc.signature, toolCallId = tc.toolCallId)
+                    })
+                    val resultMsgs = tcds.map { tcData ->
+                        val rid = "${Constants.RESULT_MSG_PREFIX}${UUID.randomUUID()}"
+                        val displayText = SearchResultFormatter.format(tcData.result, context)
+                        rid to ChatMessage(
+                            id = rid, parentId = toolMsgId,
+                            text = displayText,
+                            participant = Participant.USER, status = MessageStatus.SUCCESS,
+                            toolCall = tcData
+                        )
+                    }
+                    toolPath = toolPath.toMutableList().apply {
+                        add(ChatMessage(
+                            id = toolMsgId, parentId = prevLastId,
+                            text = "", participant = Participant.MODEL,
+                            status = MessageStatus.SUCCESS, toolCall = tcds.first(),
+                            segments = toolMsgSegs
                         ))
+                        for ((_, msg) in resultMsgs) add(msg)
+                    }
+                    conversations.upsertMessage(MessageEntity(
+                        id = toolMsgId, conversationId = conversationId, parentId = prevLastId,
+                        text = "", thoughts = null, status = MessageStatus.SUCCESS,
+                        participant = Participant.MODEL, timestamp = System.currentTimeMillis(),
+                        toolCallJson = allSegmentsJson
                     ))
+                    for ((index, entry) in resultMsgs.withIndex()) {
+                        val (rid, _) = entry
+                        conversations.upsertMessage(MessageEntity(
+                            id = rid, conversationId = conversationId, parentId = toolMsgId,
+                            text = tcds[index].result, thoughts = null, status = MessageStatus.SUCCESS,
+                            participant = Participant.USER, timestamp = System.currentTimeMillis(),
+                            toolCallJson = Json.encodeToString(listOf(
+                                MessageSegment(type = "tool", toolName = tcds[index].toolName, toolArgs = tcds[index].arguments, toolResult = tcds[index].result, signature = tcds[index].signature, toolCallId = tcds[index].toolCallId)
+                            ))
+                        ))
+                    }
                 }
 
                 toolCallData = null

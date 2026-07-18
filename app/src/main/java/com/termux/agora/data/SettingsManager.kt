@@ -87,13 +87,16 @@ data class ConversationSettings(
     val thinkingBudgetEnabled: Boolean? = null,
     val thinkingBudgetTokens: Int? = null,
     val webSearchEnabled: Boolean? = null,
-    val shellEnabled: Boolean? = null
+    val shellEnabled: Boolean? = null,
+    val loraDisinhibitionEnabled: Boolean? = null,
+    val loraAbliterationEnabled: Boolean? = null
 ) {
     fun isAllNull() = contextWindow == null && temperature == null && maxTokens == null && topP == null
         && frequencyPenalty == null && presencePenalty == null
         && codeExecutionEnabled == null && googleSearchEnabled == null && thinkingEnabled == null
         && thinkingLevel == null && thinkingBudgetEnabled == null && thinkingBudgetTokens == null
         && webSearchEnabled == null && shellEnabled == null
+        && loraDisinhibitionEnabled == null && loraAbliterationEnabled == null
 }
 
 class SettingsManager(private val context: Context) {
@@ -197,9 +200,9 @@ class SettingsManager(private val context: Context) {
         val AUTO_DELETE_PERIOD_HOURS = intPreferencesKey("auto_delete_period_hours")
         val LAST_BACKUP_TIMESTAMP = longPreferencesKey("last_backup_timestamp")
         val LAST_MODELS_FETCH_FINGERPRINT = stringPreferencesKey("last_models_fetch_fingerprint")
-    }
         val CLOCK_ACCESS_ENABLED = booleanPreferencesKey("clock_access_enabled")
         val ROOT_SHELL_ENABLED = booleanPreferencesKey("root_shell_enabled")
+    }
 
     val selectedModel: Flow<String> = context.dataStore.data.map { it[SELECTED_MODEL] ?: Constants.EXAMPLE_MODEL_ID }
     
@@ -696,9 +699,15 @@ class SettingsManager(private val context: Context) {
     }
 
     suspend fun saveSandboxEnabled(enabled: Boolean) {
-    suspend fun saveClockAccessEnabled(enabled: Boolean) { context.dataStore.edit { it[CLOCK_ACCESS_ENABLED] = enabled } }
-    suspend fun saveRootShellEnabled(enabled: Boolean) { context.dataStore.edit { it[ROOT_SHELL_ENABLED] = enabled } }
         context.dataStore.edit { it[SANDBOX_ENABLED] = enabled }
+    }
+
+    suspend fun saveClockAccessEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[CLOCK_ACCESS_ENABLED] = enabled }
+    }
+
+    suspend fun saveRootShellEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[ROOT_SHELL_ENABLED] = enabled }
     }
 
     suspend fun saveThemeMode(mode: String) {
@@ -784,3 +793,4 @@ class SettingsManager(private val context: Context) {
         context.dataStore.edit { it[LAST_MODELS_FETCH_FINGERPRINT] = fingerprint }
     }
 
+}

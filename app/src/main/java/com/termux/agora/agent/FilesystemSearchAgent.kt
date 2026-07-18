@@ -188,9 +188,10 @@ class FilesystemSearchAgent(
 
     private fun findDispatchDir(): String? {
         val candidates = listOf(
-            "/data/data/com.termux/files/home",
+            "/system/lib64/agora",
+            "/data/data/com.termux/files/home/dispatch_libs",
+            "/data/local/tmp/agora",
             "/data/local/tmp",
-            "/vendor/lib64",
             context.applicationInfo.nativeLibraryDir,
         )
         return candidates.firstOrNull { dir ->

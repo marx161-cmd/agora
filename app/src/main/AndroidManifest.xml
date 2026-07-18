@@ -64,6 +64,23 @@
             android:name=".service.AgoraForegroundService"
             android:foregroundServiceType="dataSync"
             android:exported="false" />
+
+        <!-- Grants the app's native-library linker namespace access to the Tensor G5
+             vendor-public EdgeTPU/tachyon libraries (/vendor/etc/public.libraries.txt).
+             Required for targetSdk > 30 apps to reach vendor-public libraries at all —
+             see art/libnativeloader/library_namespaces.cpp filter_public_libraries(). -->
+        <uses-native-library
+            android:name="libedgetpu_tachyon.google.so"
+            android:required="false" />
+        <uses-native-library
+            android:name="libedgetpu_litert.so"
+            android:required="false" />
+        <uses-native-library
+            android:name="libedgetpu_client.google.so"
+            android:required="false" />
+        <uses-native-library
+            android:name="libedgetpu_util.so"
+            android:required="false" />
     </application>
 
 </manifest>

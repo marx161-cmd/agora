@@ -96,7 +96,9 @@ class GenerationRequestBuilder(
             thinkingBudgetEnabled = overrides.thinkingBudgetEnabled ?: settings.thinkingBudgetEnabled.value,
             thinkingBudgetTokens = overrides.thinkingBudgetTokens ?: settings.thinkingBudgetTokens.value,
             webSearchEnabled = if (settings.webSearchEnabled.value) (overrides.webSearchEnabled ?: true) else false,
-            shellEnabled = if (settings.shellEnabled.value) (overrides.shellEnabled ?: true) else false
+            shellEnabled = if (settings.shellEnabled.value) (overrides.shellEnabled ?: true) else false,
+            loraDisinhibitionEnabled = overrides.loraDisinhibitionEnabled ?: false,
+            loraAbliterationEnabled = overrides.loraAbliterationEnabled ?: false
         )
     }
 
@@ -129,7 +131,9 @@ class GenerationRequestBuilder(
             maxTokens = effectiveSettings.maxTokens,
             topP = effectiveSettings.topP,
             frequencyPenalty = effectiveSettings.frequencyPenalty,
-            presencePenalty = effectiveSettings.presencePenalty
+            presencePenalty = effectiveSettings.presencePenalty,
+            loraDisinhibitionEnabled = effectiveSettings.loraDisinhibitionEnabled ?: false,
+            loraAbliterationEnabled = effectiveSettings.loraAbliterationEnabled ?: false
         )
         val genCtx = GenerationContext(
             conversationId = currentId,

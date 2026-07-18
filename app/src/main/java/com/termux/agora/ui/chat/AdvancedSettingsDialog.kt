@@ -29,6 +29,8 @@ fun AdvancedSettingsDialog(
     var topP by remember { mutableStateOf(overrides.topP) }
     var frequencyPenalty by remember { mutableStateOf(overrides.frequencyPenalty) }
     var presencePenalty by remember { mutableStateOf(overrides.presencePenalty) }
+    var loraDisinhibitionEnabled by remember { mutableStateOf(overrides.loraDisinhibitionEnabled) }
+    var loraAbliterationEnabled by remember { mutableStateOf(overrides.loraAbliterationEnabled) }
 
     fun currentSettings() = overrides.copy(
         contextWindow = contextWindow,
@@ -36,7 +38,9 @@ fun AdvancedSettingsDialog(
         maxTokens = maxTokens,
         topP = topP,
         frequencyPenalty = frequencyPenalty,
-        presencePenalty = presencePenalty
+        presencePenalty = presencePenalty,
+        loraDisinhibitionEnabled = loraDisinhibitionEnabled,
+        loraAbliterationEnabled = loraAbliterationEnabled
     )
 
     AlertDialog(
@@ -111,6 +115,23 @@ fun AdvancedSettingsDialog(
                     onChange = { presencePenalty = it },
                     onReset = { presencePenalty = null }
                 )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                AdvancedToggleRow(
+                    label = stringResource(R.string.lora_disinhibition),
+                    description = stringResource(R.string.lora_disinhibition_desc),
+                    value = loraDisinhibitionEnabled,
+                    defaultVal = false,
+                    onChange = { loraDisinhibitionEnabled = it },
+                    onReset = { loraDisinhibitionEnabled = null }
+                )
+                AdvancedToggleRow(
+                    label = stringResource(R.string.lora_abliteration),
+                    description = stringResource(R.string.lora_abliteration_desc),
+                    value = loraAbliterationEnabled,
+                    defaultVal = false,
+                    onChange = { loraAbliterationEnabled = it },
+                    onReset = { loraAbliterationEnabled = null }
+                )
             }
         },
         confirmButton = {
@@ -119,6 +140,7 @@ fun AdvancedSettingsDialog(
                     onResetToDefaults()
                     contextWindow = null; temperature = null; maxTokens = null
                     topP = null; frequencyPenalty = null; presencePenalty = null
+                    loraDisinhibitionEnabled = null; loraAbliterationEnabled = null
                 }) { Text(stringResource(R.string.gen_reset)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     TextButton(onClick = onDismiss) {
@@ -132,6 +154,54 @@ fun AdvancedSettingsDialog(
         },
         dismissButton = null
     )
+}
+
+@Composable
+private fun AdvancedToggleRow(
+    label: String,
+    description: String,
+    value: Boolean?,
+    defaultVal: Boolean,
+    onChange: (Boolean) -> Unit,
+    onReset: () -> Unit
+) {
+    val effective = value ?: defaultVal
+    val isOverride = value != null
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f)
+                )
+                if (isOverride) {
+                    Text(
+                        text = stringResource(R.string.gen_reset),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                        modifier = Modifier.clickable(onClick = onReset)
+                    )
+                }
+            }
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(
+            checked = effective,
+            onCheckedChange = onChange
+        )
+    }
 }
 
 /**

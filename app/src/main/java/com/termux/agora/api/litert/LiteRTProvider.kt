@@ -34,9 +34,13 @@ class LiteRTProvider(
             return@flow
         }
 
-        val initialized = engine.initialize(downloaded, config.maxContextWindow)
+        // config.maxContextWindow is the "retain last N messages" setting (5..100), not a token
+        // count — don't pass it as the model's token context window. Let the engine use each
+        // model's own default context size instead.
+        val initialized = engine.initialize(downloaded)
         if (!initialized) {
-            emit(StreamEvent.Error(GenerationError.LocalModel("Failed to initialize LiteRT model: $modelId")))
+            val detail = engine.lastInitError?.let { ": $it" } ?: ""
+            emit(StreamEvent.Error(GenerationError.LocalModel("Failed to initialize LiteRT model: $modelId$detail")))
             return@flow
         }
 

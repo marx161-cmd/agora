@@ -41,7 +41,9 @@ data class ProviderConfig(
     val maxTokens: Int? = null,
     val topP: Float? = null,
     val frequencyPenalty: Float? = null,
-    val presencePenalty: Float? = null
+    val presencePenalty: Float? = null,
+    val loraDisinhibitionEnabled: Boolean = false,
+    val loraAbliterationEnabled: Boolean = false
 )
 
 @Serializable
@@ -85,7 +87,14 @@ data class OpenAiChatRequest(
     @SerialName("max_tokens") val maxTokens: Int? = null,
     @SerialName("top_p") val topP: Float? = null,
     @SerialName("frequency_penalty") val frequencyPenalty: Float? = null,
-    @SerialName("presence_penalty") val presencePenalty: Float? = null
+    @SerialName("presence_penalty") val presencePenalty: Float? = null,
+    val lora: List<OpenAiLoraAdapter>? = null
+)
+
+@Serializable
+data class OpenAiLoraAdapter(
+    val id: Int,
+    val scale: Float
 )
 
 @Serializable
