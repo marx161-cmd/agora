@@ -146,14 +146,8 @@ class GenerationManager(
     /** User-confirmation gate for remote shell mutations. Set by the ViewModel.
      *  Returns true to proceed, false to deny. */
     var onConfirmShellCommand: (suspend (server: String, summary: String) -> Boolean)? = null
-    /** Called before each tool-round API call. Returns a pending user message
-     *  to inject into the conversation, or null if nothing is queued. */
-    var onDrainPendingMessage: (suspend () -> String?)? = null
-    /** Peek-only check for [onDrainPendingMessage] — lets the generation loop know a
-     *  steering message is queued even on a turn with no tool calls, so it isn't
-     *  silently dropped. */
+    /** Peek-only check for visible user interjections queued while generation is busy. */
     var onHasPendingMessage: (() -> Boolean)? = null
-
     private val memoryToolProvider = MemoryToolProvider(memoryManager)
     private val webSearchToolProvider = WebSearchToolProvider()
     private val ragToolProvider = RagToolProvider(conversations)
@@ -442,6 +436,7 @@ class GenerationManager(
         var currentThoughtDurationMs: Long = 0
         var currentStatus = MessageStatus.SENDING
         var retryText: String? = null
+        var pausedForPendingMessage = false
         val segments = mutableListOf(MessageSegment(type = "answer"))
         val generatedImages = mutableListOf<String>()
         var currentAnswerBuf = StringBuilder()
@@ -672,10 +667,7 @@ class GenerationManager(
             var toolRound = 0
             toolPath = currentPath
 
-            while (
-                (toolCallDataList.isNotEmpty() || onHasPendingMessage?.invoke() == true) &&
-                currentStatus != MessageStatus.ERROR && currentCoroutineContext().isActive
-            ) {
+            while (toolCallDataList.isNotEmpty() && currentStatus != MessageStatus.ERROR && currentCoroutineContext().isActive) {
                 toolRound++
                 val tcds = toolCallDataList
                 if (tcds.isNotEmpty()) {
@@ -732,25 +724,15 @@ class GenerationManager(
 
                 lastEmitMs = 0L
 
-                val projectedToolPath = projectAssistantImagesToLatestUserMessage(toolPath, providerConfig.includeImages)
-                var apiToolPath = applyUserTemplate(projectedToolPath, config.userPrepend, config.userPostpend)
-                // Drain any queued pending user message and inject before the next API call
-                val pendingMsg = onDrainPendingMessage?.invoke()
-                if (pendingMsg != null) {
-                    val pendingId = "${Constants.TOOL_MSG_PREFIX}pending-${UUID.randomUUID()}"
-                    toolPath = toolPath.toMutableList().apply {
-                        add(ChatMessage(
-                            id = pendingId,
-                            parentId = toolPath.lastOrNull()?.id,
-                            text = pendingMsg,
-                            participant = Participant.USER,
-                            status = MessageStatus.SUCCESS,
-                            timestamp = System.currentTimeMillis()
-                        ))
-                    }
-                    val reprojected = projectAssistantImagesToLatestUserMessage(toolPath, providerConfig.includeImages)
-                    apiToolPath = applyUserTemplate(reprojected, config.userPrepend, config.userPostpend)
+                if (onHasPendingMessage?.invoke() == true) {
+                    pausedForPendingMessage = true
+                    currentStatus = MessageStatus.STOPPED
+                    onStreamUpdate(modelMessage())
+                    break
                 }
+
+                val projectedToolPath = projectAssistantImagesToLatestUserMessage(toolPath, providerConfig.includeImages)
+                val apiToolPath = applyUserTemplate(projectedToolPath, config.userPrepend, config.userPostpend)
                 provider.generateResponse(apiToolPath, providerConfig).collect { event ->
                     handleStreamEvent(event)
                 }
@@ -780,7 +762,9 @@ class GenerationManager(
                 }
             }
 
-            if (currentStatus != MessageStatus.ERROR) {
+            if (pausedForPendingMessage) {
+                currentStatus = MessageStatus.STOPPED
+            } else if (currentStatus != MessageStatus.ERROR) {
                 currentStatus = if (totalText.isNotEmpty() || totalThoughts.isNotEmpty()) MessageStatus.SUCCESS else MessageStatus.ERROR
             }
             if (generationJob?.isCancelled == true && currentStatus != MessageStatus.ERROR) {

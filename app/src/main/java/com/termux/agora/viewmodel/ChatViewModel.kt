@@ -1,6 +1,7 @@
 package com.termux.agora.viewmodel
 
 import android.app.Application
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
@@ -13,6 +14,7 @@ import com.termux.agora.api.gemini.*
 import com.termux.agora.api.local.*
 import com.termux.agora.api.ollama.*
 import com.termux.agora.api.openai.*
+import com.termux.agora.api.dynamicbar.ChatDynamicBar
 import com.termux.agora.data.AutoBackupManager
 import com.termux.agora.data.BuiltInPrompts
 import com.termux.agora.data.ClaudeChatImporter
@@ -323,8 +325,30 @@ class ChatViewModel(
     }
     val isSandboxFlavor: Boolean = sandboxFactory?.isAvailable() == true
 
+    private var dynamicBarInputReceiver: BroadcastReceiver? = null
+
+    private fun registerDynamicBarInput() {
+        val receiver = ChatDynamicBar.createInputReceiver()
+        ChatDynamicBar.onInputReceived = { text ->
+            val trimmed = text.trim()
+            if (trimmed.isNotEmpty()) sendMessage(trimmed)
+        }
+        try {
+            ChatDynamicBar.register(getApplication(), receiver)
+            dynamicBarInputReceiver = receiver
+        } catch (e: Exception) {
+            ChatDynamicBar.onInputReceived = null
+            DebugLog.e("ChatViewModel", "Failed to register dynamic bar input receiver", e)
+        }
+    }
+
     override fun onCleared() {
         super.onCleared()
+        dynamicBarInputReceiver?.let { receiver ->
+            runCatching { getApplication<Application>().unregisterReceiver(receiver) }
+        }
+        dynamicBarInputReceiver = null
+        ChatDynamicBar.onInputReceived = null
         sandboxManager?.close()
         localProvider.close()
         subAgent.release()
@@ -576,6 +600,7 @@ class ChatViewModel(
     val systemPromptCount: StateFlow<Int> = _systemPromptCount.asStateFlow()
 
     init {
+        registerDynamicBarInput()
         startInitJobs()
         viewModelScope.launch {
             _currentConversationId.collectLatest { id ->

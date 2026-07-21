@@ -314,7 +314,6 @@ class MessageGenerationController(
             effectiveSettings, currentId
         )
         try {
-            generationManager.onDrainPendingMessage = { drainPendingMessage() }
             generationManager.onHasPendingMessage = { _pendingMessages.value.isNotEmpty() }
             generationManager.generate(
                 conversationId = currentId,
@@ -329,7 +328,6 @@ class MessageGenerationController(
                 callbacks = session.callbacksFor(uiToken, persistId)
             )
         } catch (e: CancellationException) {
-            generationManager.onDrainPendingMessage = null
             generationManager.onHasPendingMessage = null
             throw e
         } catch (e: Exception) {
@@ -408,9 +406,17 @@ class MessageGenerationController(
 
     fun sendMessage(text: String, images: List<String> = emptyList(), attachments: List<SelectedAttachment> = emptyList()): Boolean {
         if (!session.sendGate.compareAndSet(false, true)) {
-            enqueuePendingMessage(text)
-            return true
+            return enqueuePendingMessage(text, images, attachments)
         }
+        return startSendMessage(text, images, attachments, stopActiveGeneration = true)
+    }
+
+    private fun startSendMessage(
+        text: String,
+        images: List<String> = emptyList(),
+        attachments: List<SelectedAttachment> = emptyList(),
+        stopActiveGeneration: Boolean,
+    ): Boolean {
         var committed = false
         try {
         val modelId = currentActiveModel.value
@@ -427,7 +433,7 @@ class MessageGenerationController(
                 return false
             }
         }
-        val stopFinalization = session.stopForReplacement()
+        val stopFinalization = if (stopActiveGeneration) session.stopForReplacement() else null
         // Set loading immediately so UI shows sending state during attachment processing
         isLoading.value = true
         // Capture ownership on the UI thread right after stopGeneration advanced the token.
@@ -435,6 +441,8 @@ class MessageGenerationController(
 
         committed = true
         session.generationJob = session.scope.launch {
+            var completedGeneration = false
+            var sendConversationId: String? = null
             try {
             // Wait only for the short STOPPED DB finalization. The cancelled provider
             // may still be unwinding, but it no longer owns the next generation path.
@@ -452,13 +460,18 @@ class MessageGenerationController(
                 isNewChatMode.value = false
                 currentId = newId
             }
+            sendConversationId = currentId
             // Apply pending per-conversation settings if any (from Advanced dialog in new chat)
             val pendingSettings = pendingConversationSettings.value
             if (pendingSettings != null) {
                 settings.setConversationSettings(currentId, pendingSettings)
                 pendingConversationSettings.value = null
             }
-            val currentPath = messages.value
+            val currentPath = ConversationUiState.resolvePath(
+                allMessages.value,
+                streamingMessage.value,
+                selectedChildren.value,
+            )
             val lastMessageId = currentPath.lastOrNull()?.id
             val userMessageId = UUID.randomUUID().toString()
             convRepo.upsertMessage(MessageEntity(
@@ -502,13 +515,24 @@ class MessageGenerationController(
             if (wasNewChat && settings.titleGenerationEnabled.value && session.generationJob?.isActive == true && lastMsg?.status != MessageStatus.ERROR) {
                 generateTitle(currentId)
             }
+            completedGeneration = true
         } finally {
             // Token-gated: only the still-current generation clears the button, so a
             // cancelled/superseded coroutine can't revert the icon mid-generation.
             session.loadingChange(myUiToken, false)
-            // sendGate must ALWAYS be freed, even when this coroutine was cancelled
-            // by a subsequent regenerate(). Otherwise the send button stays locked.
-            session.sendGate.set(false)
+            val queuedText = if (completedGeneration && currentConversationId.value == sendConversationId) {
+                drainPendingMessage()
+            } else {
+                null
+            }
+            val continuingQueue = queuedText?.let {
+                startSendMessage(it, stopActiveGeneration = false)
+            } == true
+            if (!continuingQueue) {
+                // sendGate must ALWAYS be freed, even when this coroutine was cancelled
+                // by a subsequent regenerate(). Otherwise the send button stays locked.
+                session.sendGate.set(false)
+            }
         }
         } // end launch
     } finally {
@@ -616,8 +640,16 @@ class MessageGenerationController(
 
     // ── Pending message queue helpers ──
 
-    private fun enqueuePendingMessage(text: String) {
-        _pendingMessages.update { it + text }
+    private fun enqueuePendingMessage(
+        text: String,
+        images: List<String> = emptyList(),
+        attachments: List<SelectedAttachment> = emptyList(),
+    ): Boolean {
+        if (images.isNotEmpty() || attachments.isNotEmpty()) return false
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return false
+        _pendingMessages.update { it + trimmed }
+        return true
     }
 
     fun cancelPendingMessage(index: Int) {
@@ -627,7 +659,7 @@ class MessageGenerationController(
     }
 
     suspend fun drainPendingMessage(): String? = pendingMessageMutex.withLock {
-        val queued = _pendingMessages.value
+        val queued = _pendingMessages.value.map { it.trim() }.filter { it.isNotEmpty() }
         if (queued.isEmpty()) return@withLock null
         _pendingMessages.value = emptyList()
         queued.joinToString("\n\n")
