@@ -21,6 +21,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -146,6 +148,12 @@ class LiteRTEngine(private val context: Context) {
     private var downloadJob: Job? = null
     private var idleReleaseJob: Job? = null
 
+    // Serializes initialize/chat/release. liblitertlm_jni has no internal locking and
+    // hard-aborts the process (not an exception — SIGABRT in nativeCreateEngine) when a
+    // create overlaps a close/inference on another thread, which is exactly what an
+    // interjection-restart can do while the cancelled generation is still unwinding.
+    private val engineMutex = Mutex()
+
     private var engine: Engine? = null
     private var conversation: com.google.ai.edge.litertlm.Conversation? = null
     var currentModelId: String? = null
@@ -186,15 +194,16 @@ class LiteRTEngine(private val context: Context) {
     suspend fun initialize(model: DownloadedModelEntry, contextTokens: Int = 0): Boolean {
         return withContext(Dispatchers.IO) {
             idleReleaseJob?.cancel()
-            if (currentModelId == model.id && isReady) return@withContext true
+            engineMutex.withLock {
+            if (currentModelId == model.id && isReady) return@withLock true
             try {
                 val modelFile = File(model.filePath)
                 if (!modelFile.exists() || modelFile.length() < 1_000_000) {
                     lastInitError = "Model file missing or too small: ${model.filePath}"
-                    return@withContext false
+                    return@withLock false
                 }
 
-                release()
+                releaseLocked()
 
                 System.gc()
                 delay(750.milliseconds)
@@ -202,7 +211,7 @@ class LiteRTEngine(private val context: Context) {
                 val availMem = getAvailableMemoryBytes()
                 if (availMem < 512L * 1024 * 1024) {
                     lastInitError = "Not enough available memory (${availMem / (1024 * 1024)}MB free, need 512MB)"
-                    return@withContext false
+                    return@withLock false
                 }
 
                 fun initWithBackend(backend: Backend, maxTokens: Int?): Engine {
@@ -264,6 +273,7 @@ class LiteRTEngine(private val context: Context) {
                 isReady = false
                 false
             }
+            }
         }
     }
 
@@ -272,6 +282,7 @@ class LiteRTEngine(private val context: Context) {
         systemPrompt: String?,
     ): String = withContext(Dispatchers.IO) {
         idleReleaseJob?.cancel()
+        engineMutex.withLock {
         val currentEngine = engine ?: throw IllegalStateException("Engine not initialized")
 
         val lastUserIndex = messages.indexOfLast { it.role == "user" }
@@ -299,19 +310,25 @@ class LiteRTEngine(private val context: Context) {
         val lastMessage = sanitizeForLiteRt(messages[lastUserIndex].content) ?: ""
         val response = conv.sendMessage(lastMessage)
         stripThinkBlocks(response.toString())
+        }
     }
 
     suspend fun release() {
         withContext(Dispatchers.IO) {
-            val convToClose = conversation
-            val engineToClose = engine
-            conversation = null
-            engine = null
-            currentModelId = null
-            isReady = false
-            runCatching { convToClose?.close() }
-            runCatching { engineToClose?.close() }
+            engineMutex.withLock { releaseLocked() }
         }
+    }
+
+    // Must only be called while holding [engineMutex].
+    private fun releaseLocked() {
+        val convToClose = conversation
+        val engineToClose = engine
+        conversation = null
+        engine = null
+        currentModelId = null
+        isReady = false
+        runCatching { convToClose?.close() }
+        runCatching { engineToClose?.close() }
     }
 
     fun releaseInBackground() {

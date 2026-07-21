@@ -27,6 +27,11 @@ object ChatDynamicBar {
     const val EXTRA_IS_ACTIVE = "isActive"
     const val EXTRA_INPUT_TEXT = "input_text"
 
+    /** The dynamic bar pill lives in crDroid's SystemUI, which registers its receiver
+     *  there (ChatIslandManager). Broadcasts must target that package — pinning them to
+     *  our own package means SystemUI never sees them. */
+    private const val SYSTEMUI_PACKAGE = "com.android.systemui"
+
     var onInputReceived: ((String) -> Unit)? = null
 
     data class ChatMsg(
@@ -51,8 +56,7 @@ object ChatDynamicBar {
         Intent(ACTION_CHAT).apply {
             putExtra(EXTRA_MESSAGES, json.toString())
             putExtra(EXTRA_IS_ACTIVE, isActive)
-            setPackage(context.packageName)
-            `package` = context.packageName
+            `package` = SYSTEMUI_PACKAGE
             context.sendBroadcast(this)
         }
     }
@@ -60,7 +64,7 @@ object ChatDynamicBar {
     /** Dismiss the chat pill */
     fun dismiss(context: Context) {
         Intent(ACTION_CHAT_DISMISS).apply {
-            `package` = context.packageName
+            `package` = SYSTEMUI_PACKAGE
             context.sendBroadcast(this)
         }
     }
