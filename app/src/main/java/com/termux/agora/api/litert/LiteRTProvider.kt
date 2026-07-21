@@ -41,7 +41,7 @@ class LiteRTProvider(
         messages: List<ChatMessage>,
         config: ProviderConfig
     ): Flow<StreamEvent> = flow {
-        val modelId = config.modelId.removePrefix("$name:")
+        val modelId = stripProviderPrefix(config.modelId)
 
         // npud owns model discovery: it rescans its directory per request, so a
         // dropped-in model is usable immediately and this can't go stale.
@@ -88,6 +88,21 @@ class LiteRTProvider(
             emit(StreamEvent.Error(GenerationError.LocalModel("LiteRT inference error: ${e.message}")))
         }
     }.flowOn(Dispatchers.IO)
+
+    /**
+     * Strip the provider prefix, however many times it appears.
+     *
+     * Stored selections can carry it twice — `LiteRT:LiteRT:<model>` was found
+     * in the live DataStore — because the id is written with a provider prefix
+     * onto a value that already had one. A single removePrefix leaves the
+     * second copy attached and the model lookup then silently misses.
+     */
+    private fun stripProviderPrefix(raw: String): String {
+        var id = raw
+        val prefix = "$name:"
+        while (id.startsWith(prefix)) id = id.removePrefix(prefix)
+        return id
+    }
 
     private fun buildPrompt(messages: List<ChatMessage>, systemPrompt: String?): String {
         val sb = StringBuilder()
