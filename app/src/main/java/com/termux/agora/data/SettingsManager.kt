@@ -73,6 +73,15 @@ data class SystemPromptEntry(
 }
 
 @Serializable
+data class CodingConnectionConfig(
+    val id: String = UUID.randomUUID().toString(),
+    val name: String,
+    val baseUrl: String,
+    val password: String = "",
+    val defaultDirectory: String = ""
+)
+
+@Serializable
 data class ConversationSettings(
     val contextWindow: Int? = null,
     val temperature: Float? = null,
@@ -202,6 +211,9 @@ class SettingsManager(private val context: Context) {
         val LAST_MODELS_FETCH_FINGERPRINT = stringPreferencesKey("last_models_fetch_fingerprint")
         val CLOCK_ACCESS_ENABLED = booleanPreferencesKey("clock_access_enabled")
         val ROOT_SHELL_ENABLED = booleanPreferencesKey("root_shell_enabled")
+        val CODING_CONNECTIONS_JSON = stringPreferencesKey("coding_connections_json")
+        val CODING_ACTIVE_CONNECTION_ID = stringPreferencesKey("coding_active_connection_id")
+        val CODING_LAST_SESSION_ID = stringPreferencesKey("coding_last_session_id")
     }
 
     val selectedModel: Flow<String> = context.dataStore.data.map { it[SELECTED_MODEL] ?: Constants.EXAMPLE_MODEL_ID }
@@ -273,6 +285,12 @@ class SettingsManager(private val context: Context) {
     val ragSearchEnabled: Flow<Boolean> = context.dataStore.data.map { it[RAG_SEARCH_ENABLED] ?: false }
     val clockAccessEnabled: Flow<Boolean> = context.dataStore.data.map { it[CLOCK_ACCESS_ENABLED] ?: true }
     val rootShellEnabled: Flow<Boolean> = context.dataStore.data.map { it[ROOT_SHELL_ENABLED] ?: false }
+    val codingConnections: Flow<List<CodingConnectionConfig>> = context.dataStore.data.map { pref ->
+        val jsonStr = com.termux.agora.util.SecretCrypto.decrypt(pref[CODING_CONNECTIONS_JSON] ?: "[]")
+        try { json.decodeFromString<List<CodingConnectionConfig>>(jsonStr) } catch (e: Exception) { emptyList() }
+    }
+    val codingActiveConnectionId: Flow<String?> = context.dataStore.data.map { it[CODING_ACTIVE_CONNECTION_ID] }
+    val codingLastSessionId: Flow<String?> = context.dataStore.data.map { it[CODING_LAST_SESSION_ID] }
     val modelSearchMethod: Flow<String> = context.dataStore.data.map { it[MODEL_SEARCH_METHOD] ?: "keyword" }
     val manualSearchMethod: Flow<String> = context.dataStore.data.map { it[MANUAL_SEARCH_METHOD] ?: "keyword" }
     val embeddingModels: Flow<List<EmbeddingModelConfig>> = context.dataStore.data.map { pref ->
@@ -791,6 +809,28 @@ class SettingsManager(private val context: Context) {
 
     suspend fun saveLastModelsFetchFingerprint(fingerprint: String) {
         context.dataStore.edit { it[LAST_MODELS_FETCH_FINGERPRINT] = fingerprint }
+    }
+
+    suspend fun getCodingConnections(): List<CodingConnectionConfig> = codingConnections.first()
+    suspend fun getCodingActiveConnectionId(): String? = codingActiveConnectionId.first()
+    suspend fun getCodingLastSessionId(): String? = codingLastSessionId.first()
+
+    suspend fun saveCodingConnections(connections: List<CodingConnectionConfig>) {
+        context.dataStore.edit { pref ->
+            pref[CODING_CONNECTIONS_JSON] = com.termux.agora.util.SecretCrypto.encrypt(json.encodeToString(connections))
+        }
+    }
+
+    suspend fun saveCodingActiveConnection(id: String?) {
+        context.dataStore.edit { pref ->
+            if (id == null) pref.remove(CODING_ACTIVE_CONNECTION_ID) else pref[CODING_ACTIVE_CONNECTION_ID] = id
+        }
+    }
+
+    suspend fun saveCodingLastSession(id: String?) {
+        context.dataStore.edit { pref ->
+            if (id == null) pref.remove(CODING_LAST_SESSION_ID) else pref[CODING_LAST_SESSION_ID] = id
+        }
     }
 
 }

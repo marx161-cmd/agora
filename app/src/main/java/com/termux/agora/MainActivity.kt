@@ -69,6 +69,7 @@ import com.termux.agora.data.local.ChatDatabase
 import com.termux.agora.di.AppContainer
 import com.termux.agora.ui.chat.ChatApp
 import com.termux.agora.ui.chat.FullScreenMediaViewer
+import com.termux.agora.ui.coding.CodingScreen
 import com.termux.agora.ui.onboarding.WelcomeScreen
 import com.termux.agora.ui.settings.SettingsScreen
 import com.termux.agora.ui.theme.AgoraTheme
@@ -377,6 +378,7 @@ private fun Modifier.consumePointerInput(): Modifier =
 @Composable
 fun MainNavigation(viewModel: ChatViewModel, settingsManager: SettingsManager) {
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showCoding by rememberSaveable { mutableStateOf(false) }
     var fullScreenMediaUrls by remember { mutableStateOf<List<String>?>(null) }
     var fullScreenMediaIndex by remember { mutableIntStateOf(0) }
     var pdfViewerSelection by remember { mutableStateOf(setOf<Int>()) }
@@ -734,40 +736,69 @@ fun MainNavigation(viewModel: ChatViewModel, settingsManager: SettingsManager) {
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            ChatApp(
-                viewModel = viewModel,
-                onOpenSettings = {
-                    showSettings = true
-                },
-                onMediaClick = { urls, index ->
-                    focusManager.clearFocus()
-                    fullScreenMediaUrls = urls
-                    fullScreenMediaIndex = index
-                },
-                onFileContentClick = { name, content ->
-                    focusManager.clearFocus()
-                    viewModel.showFilePreview(name, content)
-                },
-                onPdfPagesClick = { pages, idx ->
-                    focusManager.clearFocus()
-                    viewModel.showPdfPreview(pages, idx)
-                    fullScreenMediaUrls = pages
-                    fullScreenMediaIndex = idx
-                    pdfPreviewFromDialog = false
-                },
-                onPdfPreviewSelect = { pages, idx ->
-                    focusManager.clearFocus()
-                    viewModel.showPdfPreview(pages, idx)
-                    fullScreenMediaUrls = pages
-                    fullScreenMediaIndex = idx
-                    pdfPreviewFromDialog = true
-                },
-                pdfViewerSelection = pdfViewerSelection,
-                onTogglePdfSelection = onTogglePdfSelection,
-                onInitPdfSelection = onInitPdfSelection,
-                fullScreenViewerUrls = fullScreenMediaUrls,
-                onSnackbarOffsetChanged = { chatSnackbarOffset = it }
-            )
+            if (showCoding) {
+                CodingScreen(
+                    settingsManager = settingsManager,
+                    snackbarHostState = snackbarHostState,
+                    onOpenSettings = { showSettings = true },
+                    onSwitchToAgora = { showCoding = false }
+                )
+            } else {
+                ChatApp(
+                    viewModel = viewModel,
+                    onOpenSettings = {
+                        showSettings = true
+                    },
+                    onMediaClick = { urls, index ->
+                        focusManager.clearFocus()
+                        fullScreenMediaUrls = urls
+                        fullScreenMediaIndex = index
+                    },
+                    onFileContentClick = { name, content ->
+                        focusManager.clearFocus()
+                        viewModel.showFilePreview(name, content)
+                    },
+                    onPdfPagesClick = { pages, idx ->
+                        focusManager.clearFocus()
+                        viewModel.showPdfPreview(pages, idx)
+                        fullScreenMediaUrls = pages
+                        fullScreenMediaIndex = idx
+                        pdfPreviewFromDialog = false
+                    },
+                    onPdfPreviewSelect = { pages, idx ->
+                        focusManager.clearFocus()
+                        viewModel.showPdfPreview(pages, idx)
+                        fullScreenMediaUrls = pages
+                        fullScreenMediaIndex = idx
+                        pdfPreviewFromDialog = true
+                    },
+                    pdfViewerSelection = pdfViewerSelection,
+                    onTogglePdfSelection = onTogglePdfSelection,
+                    onInitPdfSelection = onInitPdfSelection,
+                    fullScreenViewerUrls = fullScreenMediaUrls,
+                    onSnackbarOffsetChanged = { chatSnackbarOffset = it }
+                )
+            }
+
+            if (!showSettings && fullScreenMediaUrls == null) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    FilterChip(
+                        selected = !showCoding,
+                        onClick = { showCoding = false },
+                        label = { Text("Chat") }
+                    )
+                    FilterChip(
+                        selected = showCoding,
+                        onClick = { showCoding = true },
+                        label = { Text("Coding") }
+                    )
+                }
+            }
 
             SettingsOverlayHost(
                 visible = showSettings,
