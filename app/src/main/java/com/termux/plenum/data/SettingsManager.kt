@@ -178,6 +178,7 @@ class SettingsManager(private val context: Context) {
         val SHELL_CONFIRM_ENABLED = booleanPreferencesKey("shell_confirm_enabled")
         val SHELL_DEVICES_JSON = stringPreferencesKey("shell_devices_json")
         val SANDBOX_ENABLED = booleanPreferencesKey("sandbox_enabled")
+        val TERMUX_SHELL_ENABLED = booleanPreferencesKey("termux_shell_enabled")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val COLOR_SCHEME = stringPreferencesKey("color_scheme")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
@@ -355,6 +356,7 @@ class SettingsManager(private val context: Context) {
         try { json.decodeFromString<List<ShellDeviceConfig>>(jsonStr) } catch (e: Exception) { emptyList() }
     }
     val sandboxEnabled: Flow<Boolean> = context.dataStore.data.map { it[SANDBOX_ENABLED] ?: false }
+    val termuxShellEnabled: Flow<Boolean> = context.dataStore.data.map { it[TERMUX_SHELL_ENABLED] ?: false }
 
     val themeMode: Flow<String> = context.dataStore.data.map { it[THEME_MODE] ?: "FOLLOW_DEVICE" }
     val colorScheme: Flow<String> = context.dataStore.data.map { it[COLOR_SCHEME] ?: "DEFAULT" }
@@ -718,6 +720,10 @@ class SettingsManager(private val context: Context) {
 
     suspend fun saveSandboxEnabled(enabled: Boolean) {
         context.dataStore.edit { it[SANDBOX_ENABLED] = enabled }
+    }
+
+    suspend fun saveTermuxShellEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[TERMUX_SHELL_ENABLED] = enabled }
     }
 
     suspend fun saveClockAccessEnabled(enabled: Boolean) {

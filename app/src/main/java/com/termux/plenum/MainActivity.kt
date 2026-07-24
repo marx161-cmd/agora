@@ -694,7 +694,14 @@ fun MainNavigation(viewModel: ChatViewModel, settingsManager: SettingsManager) {
     // previous showSnackbar suspension immediately.
     LaunchedEffect(Unit) {
         var snackbarJob: Job? = null
-        viewModel.sandboxManager?.snackbarMessage?.collect { msg ->
+        val termuxMessages = viewModel.termuxSandboxManager?.snackbarMessage
+        val alpineMessages = viewModel.alpineSandboxManager?.snackbarMessage
+        val sandboxMessages = when {
+            termuxMessages != null && alpineMessages != null -> kotlinx.coroutines.flow.merge(termuxMessages, alpineMessages)
+            termuxMessages != null -> termuxMessages
+            else -> alpineMessages
+        }
+        sandboxMessages?.collect { msg ->
             if (msg != null) {
                 snackbarHostState.currentSnackbarData?.dismiss()
                 snackbarJob?.cancel()

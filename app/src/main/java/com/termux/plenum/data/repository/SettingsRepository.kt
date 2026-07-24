@@ -97,6 +97,7 @@ class SettingsRepository(
     val shellConfirmEnabled: StateFlow<Boolean> = hot(settingsManager.shellConfirmEnabled, true)
     val shellDevices: StateFlow<List<ShellDeviceConfig>> = hot(settingsManager.shellDevices, emptyList())
     val sandboxEnabled: StateFlow<Boolean> = hot(settingsManager.sandboxEnabled, false)
+    val termuxShellEnabled: StateFlow<Boolean> = hot(settingsManager.termuxShellEnabled, false)
     val clockAccessEnabled: StateFlow<Boolean> = hot(settingsManager.clockAccessEnabled, true)
     val rootShellEnabled: StateFlow<Boolean> = hot(settingsManager.rootShellEnabled, false)
     val defaultTemperature: StateFlow<Float?> = hot(settingsManager.defaultTemperature, null)
@@ -339,6 +340,7 @@ class SettingsRepository(
     fun setProxyPassword(pass: String) = scope.launch { settingsManager.saveProxyPassword(pass) }
     fun setProxyBypass(bypass: String) = scope.launch { settingsManager.saveProxyBypass(bypass) }
     fun setSandboxEnabled(enabled: Boolean) = scope.launch { settingsManager.saveSandboxEnabled(enabled) }
+    fun setTermuxShellEnabled(enabled: Boolean) = scope.launch { settingsManager.saveTermuxShellEnabled(enabled) }
     fun setClockAccessEnabled(enabled: Boolean) = scope.launch { settingsManager.saveClockAccessEnabled(enabled) }
     fun setRootShellEnabled(enabled: Boolean) = scope.launch { settingsManager.saveRootShellEnabled(enabled) }
     fun setThinkingEnabled(enabled: Boolean) = scope.launch { settingsManager.saveThinkingEnabled(enabled) }

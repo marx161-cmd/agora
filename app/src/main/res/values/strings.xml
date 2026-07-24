@@ -399,10 +399,16 @@
     <string name="shell_device_type">Type</string>
 
     <!-- Settings - Linux Sandbox -->
-    <string name="sandbox_title">Local Sandbox</string>
-    <string name="sandbox_desc">On-device sandboxed shell environment</string>
-    <string name="sandbox_enable">Enable Local Sandbox</string>
-    <string name="sandbox_enable_desc">Run commands in isolated Alpine Linux on-device</string>
+    <string name="sandbox_title">Alpine Sandbox</string>
+    <string name="sandbox_desc">Proot-isolated Alpine Linux, own rootfs, contained from Termux and the device</string>
+    <string name="sandbox_enable">Enable Alpine Sandbox</string>
+    <string name="sandbox_enable_desc">Run commands in an isolated Alpine Linux rootfs on-device</string>
+    <string name="termux_shell_title">Termux</string>
+    <string name="termux_shell_desc">The real Termux install on this device</string>
+    <string name="termux_shell_enable">Enable Termux Shell</string>
+    <string name="termux_shell_enable_desc">Run commands in the real Termux install (shares this app\'s UID, no isolation from the device)</string>
+    <string name="termux_shell_manage">Manage Termux Shell</string>
+    <string name="termux_shell_manage_desc">View status, permissions, and open Termux home</string>
     <string name="shell_device_host">SSH Host</string>
     <string name="shell_device_host_hint">192.168.1.100</string>
     <string name="shell_device_port">Port</string>
@@ -425,7 +431,7 @@
     <string name="sandbox_reset">Reset Environment</string>
     <string name="sandbox_reset_desc">Remove Alpine rootfs and all packages</string>
     <string name="sandbox_reset_confirm">This will delete the Alpine Linux rootfs and all installed packages. This action cannot be undone.</string>
-    <string name="sandbox_not_supported">Local Sandbox Not Supported</string>
+    <string name="sandbox_not_supported">Alpine Sandbox Not Supported</string>
     <string name="sandbox_snackbar_installed">Installed %s</string>
     <string name="sandbox_snackbar_install_failed">Failed to install %s</string>
     <string name="sandbox_snackbar_removed">Removed %s</string>
@@ -449,7 +455,7 @@
     <string name="sandbox_remove_pkg_title">Remove %s</string>
     <string name="sandbox_remove_pkg_desc">Remove %s from the sandbox? Packages that are no longer needed will also be removed.</string>
     <string name="sandbox_remove_content_desc">Remove package</string>
-    <string name="sandbox_manage">Manage Local Sandbox</string>
+    <string name="sandbox_manage">Manage Alpine Sandbox</string>
     <string name="sandbox_manage_desc">Install, configure packages, or reset</string>
     <string name="sandbox_package_placeholder">python3, git, curl...</string>
     <string name="sandbox_installed_fmt">Installed Packages (%d)</string>

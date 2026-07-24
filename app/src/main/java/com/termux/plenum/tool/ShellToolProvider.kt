@@ -6,7 +6,8 @@ import com.termux.plenum.api.ToolFunction
 import com.termux.plenum.api.ToolParameters
 import com.termux.plenum.api.ToolProperty
 import com.termux.plenum.data.ShellDeviceConfig
-import com.termux.plenum.sandbox.SandboxManagerFactory
+import com.termux.plenum.sandbox.SandboxFactories
+import com.termux.plenum.sandbox.SandboxManager
 import com.termux.plenum.util.ShellClient
 import com.termux.plenum.util.SshClient
 import com.termux.plenum.viewmodel.GenerationContext
@@ -20,16 +21,25 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
 class ShellToolProvider(
-    private val sandboxFactory: SandboxManagerFactory? = null
+    private val sandboxFactories: SandboxFactories? = null
 ) : ToolProvider {
 
-    private val sandbox = sandboxFactory?.create()
+    companion object {
+        const val TERMUX_NAME = "Termux"
+        const val ALPINE_NAME = "Alpine Sandbox"
+    }
+
+    // Termux shares this app's UID and has no isolation from the real device.
+    // Alpine is proot-isolated with its own rootfs, contained from Termux and the device.
+    private val termuxSandbox: SandboxManager? = sandboxFactories?.termux?.create()
+    private val alpineSandbox: SandboxManager? = sandboxFactories?.alpine?.create()
 
     /**
      * Optional user-confirmation gate for state-changing operations on REMOTE
      * servers (SSH/Conch). Returns true to proceed, false to deny. The local
-     * sandbox is proot-isolated and is never gated. Set by the owning ViewModel;
-     * null = no gate (proceed).
+     * backends (Termux, Alpine) are never gated here — Termux's own destructive/
+     * root-escalation blocking lives in TermuxSandboxManager itself, and Alpine
+     * is proot-isolated. Set by the owning ViewModel; null = no gate (proceed).
      */
     var confirm: (suspend (server: String, summary: String) -> Boolean)? = null
 
@@ -61,8 +71,11 @@ class ShellToolProvider(
         return (args[key] as? JsonPrimitive)?.content ?: ""
     }
 
+    private fun isLocalBackendName(serverName: String): Boolean =
+        serverName.equals(TERMUX_NAME, ignoreCase = true) || serverName.equals(ALPINE_NAME, ignoreCase = true)
+
     private fun resolveShellDevice(serverName: String, ctx: GenerationContext): ShellDeviceConfig? {
-        if (serverName.equals("Local Sandbox", ignoreCase = true)) return null
+        if (isLocalBackendName(serverName)) return null
         return if (serverName.isNotBlank()) {
             ctx.shellDevices.find { it.name.equals(serverName, ignoreCase = true) }
         } else if (ctx.shellDevices.size == 1) {
@@ -71,9 +84,11 @@ class ShellToolProvider(
     }
 
     private fun serverNotFoundMessage(serverName: String, ctx: GenerationContext): String {
-        val hasSandbox = ctx.sandboxEnabled && sandboxFactory?.isAvailable() == true
+        val hasTermux = ctx.termuxShellEnabled && termuxSandbox?.isAvailableSync() == true
+        val hasAlpine = ctx.sandboxEnabled && sandboxFactories?.alpine?.isAvailable() == true
         val allNames = buildList {
-            if (hasSandbox) add("\"Local Sandbox\"")
+            if (hasTermux) add("\"$TERMUX_NAME\"")
+            if (hasAlpine) add("\"$ALPINE_NAME\"")
             addAll(ctx.shellDevices.map { "\"${it.name}\"" })
         }
         return if (allNames.size == 1) {
@@ -228,20 +243,20 @@ class ShellToolProvider(
         override fun close() { client.close() }
     }
 
-    private inner class SandboxBackend : Backend {
-        private val mgr = sandbox ?: throw IllegalStateException("Sandbox not available")
+    /** Wraps either local SandboxManager (Termux or Alpine) — [label] is what the model sees as "server". */
+    private inner class SandboxBackend(private val mgr: SandboxManager, private val label: String) : Backend {
 
         override suspend fun executeCommand(cmd: String, workdir: String, timeoutMs: Int): String {
-            if (!mgr.isAvailable()) return jsonError("execute_shell_command", "Local Sandbox is not installed.")
+            if (!mgr.isAvailable()) return jsonError("execute_shell_command", "$label is not installed.")
             return try {
                 val result = mgr.executeCommand(cmd, workdir, timeoutMs)
                 buildJsonObject {
-                    put("type", "execute_shell_command"); put("server", "Local Sandbox"); put("command", cmd)
+                    put("type", "execute_shell_command"); put("server", label); put("command", cmd)
                     put("exit_code", result.exitCode)
                     put("output", (result.stdout + if (result.stderr.isNotBlank()) "\n${result.stderr}" else "").trimEnd())
                 }.toString()
             } catch (e: Exception) {
-                jsonError("execute_shell_command", e.message ?: "Unknown error", server = "Local Sandbox", command = cmd)
+                jsonError("execute_shell_command", e.message ?: "Unknown error", server = label, command = cmd)
             }
         }
 
@@ -249,16 +264,16 @@ class ShellToolProvider(
             return try {
                 val content = mgr.fileRead(path, offset, limit)
                 buildJsonObject {
-                    put("type", "file_read"); put("server", "Local Sandbox"); put("path", path)
+                    put("type", "file_read"); put("server", label); put("path", path)
                     put("content", content); put("lines", content.lines().size)
                 }.toString()
             } catch (e: Exception) {
-                jsonError("file_read", e.message ?: "Read failed", server = "Local Sandbox")
+                jsonError("file_read", e.message ?: "Read failed", server = label)
             }
         }
 
         override suspend fun fileWrite(path: String, content: String): String? =
-            mgr.fileWrite(path, content)?.let { jsonError("file_write", it, server = "Local Sandbox") }
+            mgr.fileWrite(path, content)?.let { jsonError("file_write", it, server = label) }
 
         override suspend fun fileGlob(pattern: String, basePath: String, depth: Int?): Result<List<String>> =
             Result.success(mgr.fileGlob(pattern, basePath, depth))
@@ -271,16 +286,27 @@ class ShellToolProvider(
         override fun close() {}
     }
 
+    private fun termuxBackendIfReady(ctx: GenerationContext): Backend? {
+        if (!ctx.termuxShellEnabled) return null
+        val mgr = termuxSandbox ?: return null
+        return if (mgr.isAvailableSync()) SandboxBackend(mgr, TERMUX_NAME) else null
+    }
+
+    private fun alpineBackendIfReady(ctx: GenerationContext): Backend? {
+        if (!ctx.sandboxEnabled) return null
+        val mgr = alpineSandbox ?: return null
+        return if (sandboxFactories?.alpine?.isAvailable() == true) SandboxBackend(mgr, ALPINE_NAME) else null
+    }
+
     private suspend fun getBackend(serverName: String, ctx: GenerationContext): Backend? {
-        // Local Sandbox
-        if (serverName.equals("Local Sandbox", ignoreCase = true) && ctx.sandboxEnabled) {
-            if (sandbox?.isAvailable() == true) return SandboxBackend()
-            if (sandbox != null) return null
-        }
+        // Explicit local backend name
+        if (serverName.equals(TERMUX_NAME, ignoreCase = true)) return termuxBackendIfReady(ctx)
+        if (serverName.equals(ALPINE_NAME, ignoreCase = true)) return alpineBackendIfReady(ctx)
+        // No server specified: prefer Termux, then Alpine, then fall through to the
+        // single-remote-device default below.
         if (serverName.isBlank()) {
-            if (ctx.sandboxEnabled && sandbox?.isAvailable() == true) {
-                return SandboxBackend()
-            }
+            termuxBackendIfReady(ctx)?.let { return it }
+            alpineBackendIfReady(ctx)?.let { return it }
         }
         val device = resolveShellDevice(serverName, ctx) ?: return null
         return when (device.type) {
@@ -293,11 +319,12 @@ class ShellToolProvider(
 
     override fun definitions(ctx: GenerationContext): List<ToolDefinition> {
         if (!ctx.shellEnabled) return emptyList()
-        if (ctx.shellDevices.isEmpty() && !ctx.sandboxEnabled) return emptyList()
+        val hasAnyLocal = ctx.sandboxEnabled || ctx.termuxShellEnabled
+        if (ctx.shellDevices.isEmpty() && !hasAnyLocal) return emptyList()
 
-        val hasLocal = ctx.sandboxEnabled
         val allDeviceNames = buildList {
-            if (hasLocal) add("Local Sandbox")
+            if (ctx.termuxShellEnabled) add(TERMUX_NAME)
+            if (ctx.sandboxEnabled) add(ALPINE_NAME)
             addAll(ctx.shellDevices.map { d -> "\"${d.name}\"" })
         }
         val deviceNamesStr = allDeviceNames.joinToString(", ")
@@ -430,11 +457,17 @@ class ShellToolProvider(
 
     private suspend fun listShells(ctx: GenerationContext): String {
         val items = buildList {
-            val sandboxOk = ctx.sandboxEnabled && sandbox?.isAvailable() == true
-            if (sandboxOk) {
+            if (ctx.termuxShellEnabled && termuxSandbox?.isAvailableSync() == true) {
                 add(buildJsonObject {
-                    put("name", "Local Sandbox")
-                    put("description", "Alpine Linux on-device")
+                    put("name", TERMUX_NAME)
+                    put("description", "The real Termux install on this device (shares this app's UID, no isolation from the device — root escalation blocked unless explicitly enabled in settings).")
+                    put("type", "local")
+                })
+            }
+            if (ctx.sandboxEnabled && sandboxFactories?.alpine?.isAvailable() == true) {
+                add(buildJsonObject {
+                    put("name", ALPINE_NAME)
+                    put("description", "Proot-isolated Alpine Linux with its own rootfs, contained from Termux and the rest of the device.")
                     put("type", "local")
                 })
             }

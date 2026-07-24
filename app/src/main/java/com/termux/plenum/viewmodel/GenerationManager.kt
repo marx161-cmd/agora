@@ -86,6 +86,7 @@ data class GenerationContext(
     val shellEnabled: Boolean = false,
     val shellDevices: List<com.termux.plenum.data.ShellDeviceConfig> = emptyList(),
     val sandboxEnabled: Boolean = false,
+    val termuxShellEnabled: Boolean = false,
     val imageTranscriptionEnabled: Boolean = false,
     val imageTranscriptionModel: String? = null,
     val imageTranscriptionBatchSize: Int = 3,
@@ -137,7 +138,7 @@ class GenerationManager(
     private val memoryManager: MemoryManager,
     private val providers: Map<String, LlmProvider>,
     private val context: android.content.Context,
-    private val sandboxFactory: com.termux.plenum.sandbox.SandboxManagerFactory? = null,
+    private val sandboxFactories: com.termux.plenum.sandbox.SandboxFactories? = null,
     private val phoneRagToolProvider: com.termux.plenum.embedding.npu.PhoneRagToolProvider? = null,
     private val subAgentToolProvider: com.termux.plenum.agent.SubAgentToolProvider? = null
 ) {
@@ -152,7 +153,7 @@ class GenerationManager(
     private val webSearchToolProvider = WebSearchToolProvider()
     private val ragToolProvider = RagToolProvider(conversations)
     private val imageGenToolProvider = ImageGenToolProvider(app)
-    private val shellToolProvider = ShellToolProvider(sandboxFactory).also { stp ->
+    private val shellToolProvider = ShellToolProvider(sandboxFactories).also { stp ->
         // Forward to the ViewModel-provided gate at call time (read the var lazily).
         stp.confirm = { server, summary -> onConfirmShellCommand?.invoke(server, summary) ?: true }
     }

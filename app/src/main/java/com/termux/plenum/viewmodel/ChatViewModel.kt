@@ -43,8 +43,8 @@ import com.termux.plenum.model.apiModelName
 import com.termux.plenum.model.Participant
 import com.termux.plenum.model.SelectedAttachment
 import com.termux.plenum.model.ToolCallData
+import com.termux.plenum.sandbox.SandboxFactories
 import com.termux.plenum.sandbox.SandboxManager
-import com.termux.plenum.sandbox.SandboxManagerFactory
 import com.termux.plenum.service.AgoraForegroundService
 import com.termux.plenum.service.AutoBackupWorker
 import com.termux.plenum.ui.settings.ImportStrategy
@@ -80,7 +80,7 @@ class ChatViewModel(
     private val settingsManager: com.termux.plenum.data.SettingsManager,
     val memoryManager: MemoryManager,
     private val appContext: Context,
-    private val sandboxFactory: SandboxManagerFactory? = null,
+    private val sandboxFactories: SandboxFactories? = null,
     // All injected via AppContainer/ChatViewModelFactory — the single construction site.
     val autoBackupManager: AutoBackupManager,
     conversationRepository: ConversationRepository,
@@ -111,7 +111,7 @@ class ChatViewModel(
     val phoneRagEngine = com.termux.plenum.embedding.npu.PhoneRagEngine(appContext)
     private val phoneRagToolProvider = com.termux.plenum.embedding.npu.PhoneRagToolProvider(phoneRagEngine)
 
-    val subAgent = com.termux.plenum.agent.SubAgent(appContext, sandboxFactory!!)
+    val subAgent = com.termux.plenum.agent.SubAgent(appContext, sandboxFactories!!.termux!!)
     private val subAgentOrchestrator = com.termux.plenum.agent.SubAgentOrchestrator(chatDao, subAgent)
     private val subAgentToolProvider = com.termux.plenum.agent.SubAgentToolProvider(
         orchestrator = subAgentOrchestrator,
@@ -307,7 +307,7 @@ class ChatViewModel(
             memoryManager = memoryManager,
             providers = providerRegistry.all,
             context = appContext,
-            sandboxFactory = sandboxFactory,
+            sandboxFactories = sandboxFactories,
             phoneRagToolProvider = phoneRagToolProvider,
             subAgentToolProvider = subAgentToolProvider
         ).also { gm ->
@@ -320,10 +320,17 @@ class ChatViewModel(
         }
     }
 
-    val sandboxManager: SandboxManager? by lazy {
-        sandboxFactory?.create()
+    /** The real Termux install — no isolation from the device, shares this app's UID. */
+    val termuxSandboxManager: SandboxManager? by lazy {
+        sandboxFactories?.termux?.create()
     }
-    val isSandboxFlavor: Boolean = sandboxFactory?.isAvailable() == true
+    val isTermuxAvailable: Boolean = sandboxFactories?.termux?.isAvailable() == true
+
+    /** Proot-isolated Alpine Linux sandbox — own rootfs, contained from Termux and the device. */
+    val alpineSandboxManager: SandboxManager? by lazy {
+        sandboxFactories?.alpine?.create()
+    }
+    val isAlpineAvailable: Boolean = sandboxFactories?.alpine?.isAvailable() == true
 
     private var dynamicBarInputReceiver: BroadcastReceiver? = null
 
@@ -349,7 +356,8 @@ class ChatViewModel(
         }
         dynamicBarInputReceiver = null
         ChatDynamicBar.onInputReceived = null
-        sandboxManager?.close()
+        termuxSandboxManager?.close()
+        alpineSandboxManager?.close()
         localProvider.close()
         subAgent.release()
         session.cancelScope()

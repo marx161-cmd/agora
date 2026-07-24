@@ -159,6 +159,7 @@ class GenerationRequestBuilder(
             shellEnabled = effectiveSettings.shellEnabled ?: settings.shellEnabled.value,
             shellDevices = settings.shellDevices.value,
             sandboxEnabled = settings.sandboxEnabled.value,
+            termuxShellEnabled = settings.termuxShellEnabled.value,
             imageTranscriptionEnabled = settings.imageTranscriptionEnabledModels.value.contains(currentActiveModel.value),
             imageTranscriptionModel = settings.imageTranscriptionModel.value,
             imageTranscriptionBatchSize = settings.imageTranscriptionBatchSize.value,

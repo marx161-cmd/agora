@@ -41,26 +41,35 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     val shellConfirmEnabled by viewModel.settings.shellConfirmEnabled.collectAsState()
     val shellDevices by viewModel.settings.shellDevices.collectAsState()
     val sandboxEnabled by viewModel.settings.sandboxEnabled.collectAsState()
+    val termuxShellEnabled by viewModel.settings.termuxShellEnabled.collectAsState()
     val density = androidx.compose.ui.platform.LocalDensity.current
     var newlyAddedDeviceId by remember { mutableStateOf<String?>(null) }
     var deleteConfirmDeviceId by remember { mutableStateOf<String?>(null) }
     val showDocFab by viewModel.settings.showDocumentationFab.collectAsState()
 
-    // ── Sandbox navigation ──
-    var showSandboxMgmt by remember { mutableStateOf(false) }
+    // ── Sandbox navigation — null = not showing, else which backend's manage page ──
+    var sandboxMgmtTarget by remember { mutableStateOf<String?>(null) }
     var sandboxEntryCount by remember { mutableIntStateOf(0) }
-    BackHandler(enabled = showSandboxMgmt) { showSandboxMgmt = false }
+    BackHandler(enabled = sandboxMgmtTarget != null) { sandboxMgmtTarget = null }
 
     GuardedAnimatedContent(
-        targetState = showSandboxMgmt,
-        forward = showSandboxMgmt
-    ) { isMgmt ->
-        if (isMgmt && viewModel.sandboxManager != null) {
+        targetState = sandboxMgmtTarget,
+        forward = sandboxMgmtTarget != null
+    ) { target ->
+        if (target == "termux" && viewModel.termuxSandboxManager != null) {
             key(sandboxEntryCount) {
                 SettingsSandboxPage(
-                    sandboxManager = viewModel.sandboxManager!!,
+                    sandboxManager = viewModel.termuxSandboxManager!!,
                     settings = viewModel.settings,
-                    onBack = { showSandboxMgmt = false },
+                    onBack = { sandboxMgmtTarget = null },
+                    showDocFab = showDocFab
+                )
+            }
+        } else if (target == "alpine" && viewModel.alpineSandboxManager != null) {
+            key(sandboxEntryCount) {
+                SettingsAlpineSandboxPage(
+                    sandboxManager = viewModel.alpineSandboxManager!!,
+                    onBack = { sandboxMgmtTarget = null },
                     showDocFab = showDocFab
                 )
             }
@@ -97,9 +106,12 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             })
 
             if (shellEnabled) {
-                // ── Local Sandbox ───────────────────────────
-                if (viewModel.isSandboxFlavor) {
-                    SandboxSection(viewModel, sandboxEnabled, onManage = { sandboxEntryCount++; showSandboxMgmt = true })
+                // ── Termux (real device, shares this app's UID, no isolation) ──
+                TermuxSection(viewModel, termuxShellEnabled, onManage = { sandboxEntryCount++; sandboxMgmtTarget = "termux" })
+
+                // ── Alpine Sandbox (proot-isolated, own rootfs) ──
+                if (viewModel.isAlpineAvailable) {
+                    SandboxSection(viewModel, sandboxEnabled, onManage = { sandboxEntryCount++; sandboxMgmtTarget = "alpine" })
                 } else {
                     SandboxNotSupportedSection()
                 }
@@ -157,6 +169,38 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             } // Scaffold content
         } // else
     } // GuardedAnimatedContent
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Termux Section — toggle + manage link, mirrors SandboxSection below
+// ═══════════════════════════════════════════════════════════════
+
+@Composable
+private fun TermuxSection(viewModel: ChatViewModel, termuxShellEnabled: Boolean, onManage: () -> Unit) {
+    SettingsGroup(title = stringResource(R.string.termux_shell_title), items = buildList {
+        add {
+            SettingsItem(
+                headlineContent = { Text(stringResource(R.string.termux_shell_enable)) },
+                supportingContent = { Text(stringResource(R.string.termux_shell_enable_desc)) },
+                leadingContent = { Icon(Icons.Default.Terminal, null, tint = MaterialTheme.colorScheme.primary) },
+                trailingContent = { Switch(checked = termuxShellEnabled, onCheckedChange = { viewModel.settings.setTermuxShellEnabled(it) }) },
+                modifier = Modifier.clickable { viewModel.settings.setTermuxShellEnabled(!termuxShellEnabled) }
+            )
+        }
+        if (termuxShellEnabled) {
+            add {
+                SettingsItem(
+                    headlineContent = { Text(stringResource(R.string.termux_shell_manage)) },
+                    supportingContent = { Text(stringResource(R.string.termux_shell_manage_desc)) },
+                    leadingContent = { Icon(Icons.Default.Settings, null, tint = MaterialTheme.colorScheme.primary) },
+                    trailingContent = {
+                        Icon(Icons.Default.ChevronRight, stringResource(R.string.edit), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    },
+                    modifier = Modifier.clickable { onManage() }
+                )
+            }
+        }
+    })
 }
 
 // ═══════════════════════════════════════════════════════════════

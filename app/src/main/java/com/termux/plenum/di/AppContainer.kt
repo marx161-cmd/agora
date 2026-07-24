@@ -9,8 +9,10 @@ import com.termux.plenum.data.local.ChatDatabase
 import com.termux.plenum.data.repository.ConversationRepository
 import com.termux.plenum.data.repository.SettingsRepository
 import com.termux.plenum.data.AutoBackupManager
+import com.termux.plenum.sandbox.SandboxFactories
 import com.termux.plenum.sandbox.SandboxManagerFactory
 import com.termux.plenum.sandbox.TermuxSandboxManagerFactory
+import com.termux.plenum.sandbox.newAlpineSandboxManagerFactory
 import com.termux.plenum.viewmodel.ChatViewModel
 import com.termux.plenum.viewmodel.ChatViewModelFactory
 import kotlinx.coroutines.flow.first
@@ -50,9 +52,10 @@ class AppContainer(private val appContext: Context) {
         SettingsRepository(settingsManager, appScope)
     }
 
-    // ── Sandbox (Termux-backed) ───────────────────────────
+    // ── Sandbox — two independent local backends ───────────────
 
-    val sandboxManagerFactory: SandboxManagerFactory by lazy {
+    /** The real Termux install, sharing this app's UID. No isolation from the device. */
+    val termuxSandboxManagerFactory: SandboxManagerFactory by lazy {
         TermuxSandboxManagerFactory(appContext) {
             runCatching {
                 kotlinx.coroutines.runBlocking {
@@ -60,6 +63,15 @@ class AppContainer(private val appContext: Context) {
                 }
             }.getOrDefault(false)
         }
+    }
+
+    /** Proot-isolated Alpine Linux sandbox — own rootfs, contained from Termux and the device. */
+    val alpineSandboxManagerFactory: SandboxManagerFactory by lazy {
+        newAlpineSandboxManagerFactory(appContext)
+    }
+
+    val sandboxFactories: SandboxFactories by lazy {
+        SandboxFactories(termux = termuxSandboxManagerFactory, alpine = alpineSandboxManagerFactory)
     }
 
     // ── Auto Backup ───────────────────────────────────────────
@@ -72,7 +84,7 @@ class AppContainer(private val appContext: Context) {
 
     fun chatViewModelFactory(): ChatViewModelFactory =
         ChatViewModelFactory(
-            application, chatDao, settingsManager, memoryManager, appContext, sandboxManagerFactory,
+            application, chatDao, settingsManager, memoryManager, appContext, sandboxFactories,
             autoBackupManager, conversationRepository, settingsRepository
         )
 }

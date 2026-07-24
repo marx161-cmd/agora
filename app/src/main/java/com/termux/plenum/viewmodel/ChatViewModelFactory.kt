@@ -10,7 +10,7 @@ import com.termux.plenum.data.SettingsManager
 import com.termux.plenum.data.local.ChatDao
 import com.termux.plenum.data.repository.ConversationRepository
 import com.termux.plenum.data.repository.SettingsRepository
-import com.termux.plenum.sandbox.SandboxManagerFactory
+import com.termux.plenum.sandbox.SandboxFactories
 
 class ChatViewModelFactory(
     private val application: Application,
@@ -18,7 +18,7 @@ class ChatViewModelFactory(
     private val settingsManager: SettingsManager,
     private val memoryManager: MemoryManager,
     private val context: Context,
-    private val sandboxFactory: SandboxManagerFactory? = null,
+    private val sandboxFactories: SandboxFactories? = null,
     private val autoBackupManager: AutoBackupManager,
     private val conversationRepository: ConversationRepository,
     private val settingsRepository: SettingsRepository
@@ -27,7 +27,7 @@ class ChatViewModelFactory(
         if (modelClass.isAssignableFrom(ChatViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
             return ChatViewModel(
-                application, chatDao, settingsManager, memoryManager, context, sandboxFactory,
+                application, chatDao, settingsManager, memoryManager, context, sandboxFactories,
                 autoBackupManager, conversationRepository, settingsRepository
             ) as T
         }
