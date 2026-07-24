@@ -1,11 +1,11 @@
-package com.termux.agora.api.util
+package com.termux.plenum.api.util
 
-import com.termux.agora.api.OpenAiContentPart
-import com.termux.agora.api.OpenAiImageUrl
-import com.termux.agora.api.OpenAiMessage
-import com.termux.agora.model.ChatMessage
-import com.termux.agora.model.Participant
-import com.termux.agora.util.Constants
+import com.termux.plenum.api.OpenAiContentPart
+import com.termux.plenum.api.OpenAiImageUrl
+import com.termux.plenum.api.OpenAiMessage
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.Participant
+import com.termux.plenum.util.Constants
 import org.junit.Assert.*
 import org.junit.Test
 

@@ -1,4 +1,4 @@
-package com.termux.agora.data
+package com.termux.plenum.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

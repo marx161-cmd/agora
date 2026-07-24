@@ -16,7 +16,7 @@ if (termuxGradleProps.exists()) {
 }
 
 android {
-    namespace = "com.termux.agora"
+    namespace = "com.termux.plenum"
     compileSdk {
         version = release(36)
     }
@@ -24,7 +24,7 @@ android {
     ndkVersion = "28.0.13004108"
 
     defaultConfig {
-        applicationId = "com.termux.agora"
+        applicationId = "com.termux.plenum"
         minSdk = 24
         targetSdk = 36
         versionCode = 26

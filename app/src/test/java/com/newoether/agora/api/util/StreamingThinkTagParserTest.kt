@@ -1,4 +1,4 @@
-package com.termux.agora.api.util
+package com.termux.plenum.api.util
 
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*

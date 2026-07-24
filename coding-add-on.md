@@ -588,10 +588,10 @@ Build from project root on comrade:
 For fast device testing, use the existing system-app flow, not uninstall:
 
 ```bash
-blazer-sysapp-update install com.termux.agora app/build/outputs/apk/fdroid/release/app-fdroid-release.apk
+blazer-sysapp-update install com.termux.plenum app/build/outputs/apk/fdroid/release/app-fdroid-release.apk
 ```
 
-Never run `adb uninstall com.termux.agora`.
+Never run `adb uninstall com.termux.plenum`.
 
 Manual test checklist:
 

@@ -1,4 +1,4 @@
-package com.termux.agora.sandbox
+package com.termux.plenum.sandbox
 
 /**
  * JNI bridge to proot, compiled as libagora_proot.so via CMake.

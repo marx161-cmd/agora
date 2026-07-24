@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Agora</string>
-    <string name="agora_responded">Agora ответила</string>
+    <string name="app_name">Plenum</string>
+    <string name="agora_responded">Plenum ответила</string>
 
     <!-- Chat Bottom Bar -->
     <string name="add_attachment">Добавить вложение</string>
@@ -17,7 +17,7 @@
     <string name="google_search">Поиск Google</string>
     <string name="thinking">Размышление</string>
     <string name="web_search">Веб-поиск</string>
-    <string name="ask_agora">Спросите Agora о чём угодно...</string>
+    <string name="ask_agora">Спросите Plenum о чём угодно...</string>
     <string name="send">Отправить</string>
 
     <!-- Tool Display -->
@@ -238,7 +238,7 @@
     <string name="prompts_template_blank">Пустой</string>
     <string name="prompts_template_blank_desc">Начать с пустого редактируемого системного промпта.</string>
     <string name="prompts_template_default">По умолчанию</string>
-    <string name="prompts_template_default_desc">Использовать промпт Agora по умолчанию с контекстом выполнения, памятью, веб-поиском, shell и правилами доступа к файлам устройства.</string>
+    <string name="prompts_template_default_desc">Использовать промпт Plenum по умолчанию с контекстом выполнения, памятью, веб-поиском, shell и правилами доступа к файлам устройства.</string>
     <string name="prompts_duplicate">Дублировать</string>
     <string name="prompts_duplicate_title">Копия %1$s</string>
     <string name="prompts_empty_preview">Пустой промпт</string>
@@ -648,9 +648,9 @@
     <string name="play">Воспроизвести</string>
     <string name="video_preview">Предпросмотр видео</string>
     <string name="total_tokens">Всего: %1$d токенов</string>
-    <string name="welcome_to_agora">Добро пожаловать в Agora.</string>
+    <string name="welcome_to_agora">Добро пожаловать в Plenum.</string>
     <string name="database_incompatible">Несовместимая база данных</string>
-    <string name="database_incompatible_desc">База данных несовместима с этой версией Agora. Очистите базу данных и перезапустите приложение.</string>
+    <string name="database_incompatible_desc">База данных несовместима с этой версией Plenum. Очистите базу данных и перезапустите приложение.</string>
     <string name="quit">Выйти</string>
     <string name="clear_database">Очистить базу данных</string>
     <string name="generate_title">Сгенерировать заголовок</string>
@@ -725,10 +725,10 @@
     <string name="about_update_available">Доступно обновление: v%1$s</string>
     <string name="about_up_to_date">У вас последняя версия (v%1$s)</string>
     <string name="about_checking">Проверка...</string>
-    <string name="about_available_body">На GitHub доступна новая версия Agora.</string>
+    <string name="about_available_body">На GitHub доступна новая версия Plenum.</string>
     <string name="about_view_release">Посмотреть выпуск</string>
     <string name="about_later">Позже</string>
-    <string name="rating_title">Оценить Agora</string>
+    <string name="rating_title">Оценить Plenum</string>
     <string name="rating_star">%1$d звёзд</string>
     <string name="rating_your_name">Ваше имя (необязательно)</string>
     <string name="rating_your_email">Ваш e-mail (необязательно)</string>
@@ -758,7 +758,7 @@
 
     <string name="export_failed">Не удалось экспортировать: %1$s</string>
     <string name="import_preview_title">Импорт данных</string>
-    <string name="import_from">Экспортировано %1$s\nИз Agora v%2$s</string>
+    <string name="import_from">Экспортировано %1$s\nИз Plenum v%2$s</string>
     <string name="import_strategy_merge">Объединить</string>
     <string name="import_strategy_replace">Заменить</string>
     <string name="import_strategy_skip">Пропустить</string>
@@ -844,7 +844,7 @@
     <string name="show_documentation_links_desc">Отображать кнопку документации на страницах настроек</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Добро пожаловать в Agora</string>
+    <string name="onboarding_welcome_title">Добро пожаловать в Plenum</string>
     <string name="onboarding_welcome_desc">Приложение BYOK, возвращающее вам суверенитет над данными.</string>
     <string name="onboarding_byok_title">Используйте свой ключ</string>
     <string name="onboarding_byok_desc">Настройте свои API-ключи или импортируйте модель GGUF, чтобы разблокировать вывод на устройстве.</string>
@@ -929,7 +929,7 @@
     <string name="shell_confirm_setting_desc">Спрашивать перед тем, как ассистент выполнит команды или запишет файлы на удалённых серверах SSH/Conch</string>
 
     <!-- Crash reporting -->
-    <string name="crash_title">Agora неожиданно завершилась</string>
+    <string name="crash_title">Plenum неожиданно завершилась</string>
     <string name="crash_message">Приносим извинения. Вы можете помочь исправить это, отправив анонимный отчёт о сбое.</string>
     <string name="crash_submit">Отправить отчёт</string>
     <string name="crash_dismiss">Не отправлять</string>

@@ -1,4 +1,4 @@
-package com.termux.agora.model
+package com.termux.plenum.model
 
 import org.junit.Assert.*
 import org.junit.Test

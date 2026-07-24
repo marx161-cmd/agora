@@ -1,8 +1,8 @@
-package com.termux.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.termux.agora.model.ChatMessage
-import com.termux.agora.model.Participant
-import com.termux.agora.util.Constants
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.Participant
+import com.termux.plenum.util.Constants
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -1,6 +1,6 @@
-package com.termux.agora.tool
+package com.termux.plenum.tool
 
-import com.termux.agora.viewmodel.GenerationContext
+import com.termux.plenum.viewmodel.GenerationContext
 import io.mockk.mockk
 import org.junit.Assert.*
 import org.junit.Test
@@ -76,7 +76,7 @@ class ShellToolProviderTest {
         val ctx = GenerationContext(
             shellEnabled = true,
             shellDevices = listOf(
-                com.termux.agora.data.ShellDeviceConfig(name = "server1", serverUrl = "http://localhost")
+                com.termux.plenum.data.ShellDeviceConfig(name = "server1", serverUrl = "http://localhost")
             )
         )
         val defs = provider.definitions(ctx)
@@ -90,8 +90,8 @@ class ShellToolProviderTest {
         val ctx = GenerationContext(
             shellEnabled = true,
             shellDevices = listOf(
-                com.termux.agora.data.ShellDeviceConfig(name = "s1", serverUrl = "http://a"),
-                com.termux.agora.data.ShellDeviceConfig(name = "s2", serverUrl = "http://b")
+                com.termux.plenum.data.ShellDeviceConfig(name = "s1", serverUrl = "http://a"),
+                com.termux.plenum.data.ShellDeviceConfig(name = "s2", serverUrl = "http://b")
             )
         )
         val defs = provider.definitions(ctx)
