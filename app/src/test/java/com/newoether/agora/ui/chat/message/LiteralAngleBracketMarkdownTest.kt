@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.chat.message
+package com.termux.plenum.ui.chat.message
 
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles

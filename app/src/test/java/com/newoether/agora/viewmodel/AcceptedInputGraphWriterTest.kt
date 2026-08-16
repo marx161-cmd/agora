@@ -1,13 +1,13 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.data.local.MessageEntity
-import com.newoether.agora.data.local.RunEntity
-import com.newoether.agora.data.local.RunGraphCommit
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
-import com.newoether.agora.model.RunEffect
-import com.newoether.agora.model.RunEffectIdentity
+import com.termux.plenum.data.local.MessageEntity
+import com.termux.plenum.data.local.RunEntity
+import com.termux.plenum.data.local.RunGraphCommit
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
+import com.termux.plenum.model.RunEffect
+import com.termux.plenum.model.RunEffectIdentity
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -86,7 +86,7 @@ class AcceptedInputGraphWriterTest {
                 userText = "prompt",
                 modelId = "OpenAI:model",
                 userTimestamp = 100L,
-                newConversation = com.newoether.agora.data.local.ChatEntity(
+                newConversation = com.termux.plenum.data.local.ChatEntity(
                     id = "conversation",
                     title = "New",
                 ),

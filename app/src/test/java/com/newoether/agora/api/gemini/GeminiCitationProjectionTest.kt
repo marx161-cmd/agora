@@ -1,4 +1,4 @@
-package com.newoether.agora.api.gemini
+package com.termux.plenum.api.gemini
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject

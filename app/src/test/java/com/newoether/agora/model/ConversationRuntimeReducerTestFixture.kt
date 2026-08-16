@@ -1,4 +1,4 @@
-package com.newoether.agora.model
+package com.termux.plenum.model
 
 internal object ConversationRuntimeReducerTestFixture {
     fun active(

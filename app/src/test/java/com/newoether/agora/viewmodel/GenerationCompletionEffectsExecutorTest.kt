@@ -1,6 +1,6 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.model.MessageStatus
+import com.termux.plenum.model.MessageStatus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

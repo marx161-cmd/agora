@@ -1,9 +1,9 @@
-package com.newoether.agora.data
+package com.termux.plenum.data
 
-import com.newoether.agora.automation.LoopPolicy
-import com.newoether.agora.data.local.ChatEntity
-import com.newoether.agora.data.local.LoopEntity
-import com.newoether.agora.data.local.TaskEntity
+import com.termux.plenum.automation.LoopPolicy
+import com.termux.plenum.data.local.ChatEntity
+import com.termux.plenum.data.local.LoopEntity
+import com.termux.plenum.data.local.TaskEntity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

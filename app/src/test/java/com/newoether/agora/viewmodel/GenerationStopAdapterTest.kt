@@ -1,11 +1,11 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.ConversationCommand
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
-import com.newoether.agora.model.RunEffect
-import com.newoether.agora.model.RunEffectIdentity
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.ConversationCommand
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
+import com.termux.plenum.model.RunEffect
+import com.termux.plenum.model.RunEffectIdentity
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.every

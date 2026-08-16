@@ -1,13 +1,13 @@
-package com.newoether.agora.data
+package com.termux.plenum.data
 
-import com.newoether.agora.model.AttachmentItem
-import com.newoether.agora.model.AttachmentMeta
-import com.newoether.agora.model.CitationAnchor
-import com.newoether.agora.model.CitationPolicy
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.ToolImageAttachment
-import com.newoether.agora.model.citationRecords
-import com.newoether.agora.model.toMessageSegment
+import com.termux.plenum.model.AttachmentItem
+import com.termux.plenum.model.AttachmentMeta
+import com.termux.plenum.model.CitationAnchor
+import com.termux.plenum.model.CitationPolicy
+import com.termux.plenum.model.MessageSegment
+import com.termux.plenum.model.ToolImageAttachment
+import com.termux.plenum.model.citationRecords
+import com.termux.plenum.model.toMessageSegment
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

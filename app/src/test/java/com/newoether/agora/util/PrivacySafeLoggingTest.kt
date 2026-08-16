@@ -1,4 +1,4 @@
-package com.newoether.agora.util
+package com.termux.plenum.util
 
 import java.io.IOException
 import org.junit.Assert.assertFalse
@@ -11,7 +11,7 @@ class PrivacySafeLoggingTest {
         val failure = IOException("TOP_SECRET_THROWABLE_MESSAGE").apply {
             initCause(IllegalStateException("TOP_SECRET_CAUSE_MESSAGE"))
             stackTrace = arrayOf(
-                StackTraceElement("com.newoether.agora.SafeComponent", "run", "SafeComponent.kt", 42),
+                StackTraceElement("com.termux.plenum.SafeComponent", "run", "SafeComponent.kt", 42),
             )
         }
 

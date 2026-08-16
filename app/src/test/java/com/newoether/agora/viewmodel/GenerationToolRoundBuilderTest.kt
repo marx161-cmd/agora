@@ -1,9 +1,9 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.api.openai.toResponsesInput
-import com.newoether.agora.api.util.convertToOpenAiMessages
-import com.newoether.agora.model.Participant
-import com.newoether.agora.model.ToolCallData
+import com.termux.plenum.api.openai.toResponsesInput
+import com.termux.plenum.api.util.convertToOpenAiMessages
+import com.termux.plenum.model.Participant
+import com.termux.plenum.model.ToolCallData
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive

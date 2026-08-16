@@ -1,13 +1,13 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.api.util.convertToOpenAiMessages
-import com.newoether.agora.api.util.prepareMessages
-import com.newoether.agora.data.local.MessageEntity
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
-import com.newoether.agora.util.Constants
-import com.newoether.agora.api.util.ContextTokenEstimator
+import com.termux.plenum.api.util.convertToOpenAiMessages
+import com.termux.plenum.api.util.prepareMessages
+import com.termux.plenum.data.local.MessageEntity
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
+import com.termux.plenum.util.Constants
+import com.termux.plenum.api.util.ContextTokenEstimator
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest

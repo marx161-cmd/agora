@@ -1,13 +1,13 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.api.ProviderConfig
-import com.newoether.agora.data.local.MessageEntity
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.data.repository.SettingsRepository
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
-import com.newoether.agora.model.RunEffectIdentity
+import com.termux.plenum.api.ProviderConfig
+import com.termux.plenum.data.local.MessageEntity
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.data.repository.SettingsRepository
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
+import com.termux.plenum.model.RunEffectIdentity
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

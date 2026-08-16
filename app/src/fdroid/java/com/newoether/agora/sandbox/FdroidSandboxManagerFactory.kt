@@ -1,7 +1,7 @@
-package com.newoether.agora.sandbox
+package com.termux.plenum.sandbox
 
 import android.content.Context
-import com.newoether.agora.data.repository.SettingsRepository
+import com.termux.plenum.data.repository.SettingsRepository
 
 class FdroidSandboxManagerFactory(
     private val context: Context,

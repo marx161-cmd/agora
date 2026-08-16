@@ -1,13 +1,13 @@
-package com.newoether.agora.api.openai
+package com.termux.plenum.api.openai
 
-import com.newoether.agora.api.OpenAiError
-import com.newoether.agora.api.OpenAiResponseAnnotation
-import com.newoether.agora.api.OpenAiResponseEnvelope
-import com.newoether.agora.api.OpenAiResponseIncompleteDetails
-import com.newoether.agora.api.OpenAiResponseOutputItem
-import com.newoether.agora.api.OpenAiResponseStreamEvent
-import com.newoether.agora.api.OpenAiResponseUsage
-import com.newoether.agora.api.StreamEvent
+import com.termux.plenum.api.OpenAiError
+import com.termux.plenum.api.OpenAiResponseAnnotation
+import com.termux.plenum.api.OpenAiResponseEnvelope
+import com.termux.plenum.api.OpenAiResponseIncompleteDetails
+import com.termux.plenum.api.OpenAiResponseOutputItem
+import com.termux.plenum.api.OpenAiResponseStreamEvent
+import com.termux.plenum.api.OpenAiResponseUsage
+import com.termux.plenum.api.StreamEvent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -721,7 +721,7 @@ class ToolCallTextParserTest {
         assertTrue(router.sawTerminalMarker)
         assertEquals(
             "relay rejected request",
-            (router.streamError as com.newoether.agora.api.GenerationError.Api).message,
+            (router.streamError as com.termux.plenum.api.GenerationError.Api).message,
         )
     }
 

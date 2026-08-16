@@ -1,7 +1,7 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.model.ChatConversation
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.model.ChatConversation
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

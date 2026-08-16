@@ -1,4 +1,4 @@
-package com.newoether.agora.automation
+package com.termux.plenum.automation
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

@@ -1,12 +1,12 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.automation.ConversationExecutionCoordinator
-import com.newoether.agora.data.local.MessageEntity
-import com.newoether.agora.data.local.RunGraphCommit
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
+import com.termux.plenum.automation.ConversationExecutionCoordinator
+import com.termux.plenum.data.local.MessageEntity
+import com.termux.plenum.data.local.RunGraphCommit
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -39,7 +39,7 @@ class StandardGenerationContinuationLauncherTest {
             runId = "compact-run",
             runSequence = 0,
         )
-        val createdRun = slot<com.newoether.agora.data.local.RunEntity>()
+        val createdRun = slot<com.termux.plenum.data.local.RunEntity>()
         val createdMessages = slot<List<MessageEntity>>()
         val launchedRequest = slot<BoundRunGenerationRequest>()
         val launched = CompletableDeferred<Unit>()
@@ -132,11 +132,11 @@ class StandardGenerationContinuationLauncherTest {
             throw CancellationException("cancelled after Room committed")
         }
         coEvery { conversations.getRun("continuation-run") } returns
-            com.newoether.agora.data.local.RunEntity(
+            com.termux.plenum.data.local.RunEntity(
                 id = "continuation-run",
                 conversationId = "conversation",
                 parentRunId = "origin-run",
-                status = com.newoether.agora.model.RunStatus.ACTIVE,
+                status = com.termux.plenum.model.RunStatus.ACTIVE,
                 activeSlot = 1,
                 startedAt = 200L,
                 lastCheckpointAt = 200L,
@@ -275,7 +275,7 @@ class StandardGenerationContinuationLauncherTest {
             parent.id to target.id,
             target.id to suffix.id,
         )
-        val replacementRun = slot<com.newoether.agora.data.local.RunEntity>()
+        val replacementRun = slot<com.termux.plenum.data.local.RunEntity>()
         val restarted = target.copy(
             runId = "fresh-compact-run",
             runSequence = 0,

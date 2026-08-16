@@ -1,6 +1,6 @@
-package com.newoether.agora.tool
+package com.termux.plenum.tool
 
-import com.newoether.agora.sandbox.SandboxManager
+import com.termux.plenum.sandbox.SandboxManager
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest

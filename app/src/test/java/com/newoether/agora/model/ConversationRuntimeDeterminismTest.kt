@@ -1,9 +1,9 @@
-package com.newoether.agora.model
+package com.termux.plenum.model
 
-import com.newoether.agora.model.ConversationRuntimeReducerTestFixture.CONVERSATION_ID
-import com.newoether.agora.model.ConversationRuntimeReducerTestFixture.effectIdentity
-import com.newoether.agora.model.ConversationRuntimeReducerTestFixture.identity
-import com.newoether.agora.model.ConversationRuntimeReducerTestFixture.sendCommand
+import com.termux.plenum.model.ConversationRuntimeReducerTestFixture.CONVERSATION_ID
+import com.termux.plenum.model.ConversationRuntimeReducerTestFixture.effectIdentity
+import com.termux.plenum.model.ConversationRuntimeReducerTestFixture.identity
+import com.termux.plenum.model.ConversationRuntimeReducerTestFixture.sendCommand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test

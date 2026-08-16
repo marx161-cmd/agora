@@ -1,8 +1,8 @@
-package com.newoether.agora.api.gemini
+package com.termux.plenum.api.gemini
 
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.Participant
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.MessageSegment
+import com.termux.plenum.model.Participant
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray

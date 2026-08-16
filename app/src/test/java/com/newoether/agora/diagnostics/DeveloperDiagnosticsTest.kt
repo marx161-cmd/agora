@@ -1,6 +1,6 @@
-package com.newoether.agora.diagnostics
+package com.termux.plenum.diagnostics
 
-import com.newoether.agora.api.StreamEvent
+import com.termux.plenum.api.StreamEvent
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

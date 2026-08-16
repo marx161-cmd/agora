@@ -1,9 +1,9 @@
-package com.newoether.agora.data.repository
+package com.termux.plenum.data.repository
 
-import com.newoether.agora.data.local.ChatDao
-import com.newoether.agora.data.local.MessageEntity
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
+import com.termux.plenum.data.local.ChatDao
+import com.termux.plenum.data.local.MessageEntity
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk

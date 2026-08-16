@@ -1,7 +1,7 @@
-package com.newoether.agora.data.local
+package com.termux.plenum.data.local
 
-import com.newoether.agora.model.RunStatus
-import com.newoether.agora.model.RunEndReason
+import com.termux.plenum.model.RunStatus
+import com.termux.plenum.model.RunEndReason
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

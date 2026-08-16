@@ -1,6 +1,6 @@
-package com.newoether.agora.data
+package com.termux.plenum.data
 
-import com.newoether.agora.data.local.ChatEntity
+import com.termux.plenum.data.local.ChatEntity
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

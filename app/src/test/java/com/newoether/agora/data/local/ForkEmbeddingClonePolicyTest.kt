@@ -1,4 +1,4 @@
-package com.newoether.agora.data.local
+package com.termux.plenum.data.local
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

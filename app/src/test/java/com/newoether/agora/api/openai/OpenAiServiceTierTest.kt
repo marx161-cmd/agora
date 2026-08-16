@@ -1,12 +1,12 @@
-package com.newoether.agora.api.openai
+package com.termux.plenum.api.openai
 
-import com.newoether.agora.api.OpenAiChatRequest
-import com.newoether.agora.api.OpenAiMessage
-import com.newoether.agora.data.CustomEndpointProtocol
-import com.newoether.agora.data.CustomProviderConfig
-import com.newoether.agora.data.isOpenAiProtocolProvider
-import com.newoether.agora.model.OpenAiServiceTiers
-import com.newoether.agora.util.Constants
+import com.termux.plenum.api.OpenAiChatRequest
+import com.termux.plenum.api.OpenAiMessage
+import com.termux.plenum.data.CustomEndpointProtocol
+import com.termux.plenum.data.CustomProviderConfig
+import com.termux.plenum.data.isOpenAiProtocolProvider
+import com.termux.plenum.model.OpenAiServiceTiers
+import com.termux.plenum.util.Constants
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

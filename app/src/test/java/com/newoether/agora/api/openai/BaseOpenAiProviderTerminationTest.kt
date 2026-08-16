@@ -1,16 +1,16 @@
-package com.newoether.agora.api.openai
+package com.termux.plenum.api.openai
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import com.newoether.agora.api.GenerationError
-import com.newoether.agora.api.ProviderConfig
-import com.newoether.agora.api.StreamEvent
-import com.newoether.agora.api.ToolDefinition
-import com.newoether.agora.api.ToolFunction
-import com.newoether.agora.api.ToolParameters
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.Participant
-import com.newoether.agora.util.DebugLog
+import com.termux.plenum.api.GenerationError
+import com.termux.plenum.api.ProviderConfig
+import com.termux.plenum.api.StreamEvent
+import com.termux.plenum.api.ToolDefinition
+import com.termux.plenum.api.ToolFunction
+import com.termux.plenum.api.ToolParameters
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.Participant
+import com.termux.plenum.util.DebugLog
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.toList
@@ -829,11 +829,11 @@ class BaseOpenAiProviderTerminationTest {
     private fun Socket.writeContentSse(content: String, finishReason: String? = null) {
         writeSse(
             WIRE_JSON.encodeToString(
-                com.newoether.agora.api.OpenAiStreamResponse(
+                com.termux.plenum.api.OpenAiStreamResponse(
                     choices = listOf(
-                        com.newoether.agora.api.OpenAiChoice(
+                        com.termux.plenum.api.OpenAiChoice(
                             index = 0,
-                            delta = com.newoether.agora.api.OpenAiDelta(content = content),
+                            delta = com.termux.plenum.api.OpenAiDelta(content = content),
                             finishReason = finishReason,
                         )
                     )

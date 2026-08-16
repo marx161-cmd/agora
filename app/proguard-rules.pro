@@ -3,9 +3,9 @@
 -dontnote kotlinx.serialization.AnnotationsKt
 -keepclassmembers class kotlinx.serialization.json.** { *** Companion; }
 -keepclasseswithmembers class kotlinx.serialization.json.** { kotlinx.serialization.KSerializer serializer(...); }
--keep,includedescriptorclasses class com.newoether.agora.**$$serializer { *; }
--keepclassmembers class com.newoether.agora.** { *** Companion; }
--keepclasseswithmembers class com.newoether.agora.** { kotlinx.serialization.KSerializer serializer(...); }
+-keep,includedescriptorclasses class com.termux.plenum.**$$serializer { *; }
+-keepclassmembers class com.termux.plenum.** { *** Companion; }
+-keepclasseswithmembers class com.termux.plenum.** { kotlinx.serialization.KSerializer serializer(...); }
 
 # Room
 -keep class * extends androidx.room.RoomDatabase

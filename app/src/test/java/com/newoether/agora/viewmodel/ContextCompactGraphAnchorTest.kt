@@ -1,9 +1,9 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.data.local.MessageEntity
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
+import com.termux.plenum.data.local.MessageEntity
+import com.termux.plenum.model.MessageSegment
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -57,7 +57,7 @@ class ContextCompactGraphAnchorTest {
             status = MessageStatus.SENDING,
         )
 
-        val split = com.newoether.agora.api.util.splitContextForCompactRetention(
+        val split = com.termux.plenum.api.util.splitContextForCompactRetention(
             compactSplitMessages(
                 listOf(oldUser, oldModel, currentUser, placeholder).map {
                     it.toUiChatMessage { text -> text }
@@ -139,7 +139,7 @@ class ContextCompactGraphAnchorTest {
             entity("old-model", "old-user", Participant.MODEL, 2).copy(text = "answer"),
             entity("current-user", "old-model", Participant.USER, 3).copy(text = "new"),
         ).map { it.toUiChatMessage { text -> text } }
-        val rawUsage = com.newoether.agora.api.util.contextWindowUsage(
+        val rawUsage = com.termux.plenum.api.util.contextWindowUsage(
             path,
             tokenBudget = Int.MAX_VALUE,
         ).estimatedTokenCount
@@ -215,7 +215,7 @@ class ContextCompactGraphAnchorTest {
             .toUiChatMessage { text -> text }
 
         val compactable = compactSplitMessages(listOf(oldUser, tool, result, continuation))
-        val split = com.newoether.agora.api.util.splitContextForCompactRetention(
+        val split = com.termux.plenum.api.util.splitContextForCompactRetention(
             compactable,
             retainMessages = 2,
         )

@@ -1,6 +1,6 @@
-package com.newoether.agora.api.ollama
+package com.termux.plenum.api.ollama
 
-import com.newoether.agora.api.GenerationError
+import com.termux.plenum.api.GenerationError
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

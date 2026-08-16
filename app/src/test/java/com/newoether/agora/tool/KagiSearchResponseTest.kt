@@ -1,4 +1,4 @@
-package com.newoether.agora.tool
+package com.termux.plenum.tool
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray

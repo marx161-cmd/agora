@@ -1,11 +1,11 @@
-package com.newoether.agora.data
+package com.termux.plenum.data
 
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.CitationAnchor
-import com.newoether.agora.model.CitationPolicy
-import com.newoether.agora.model.Participant
-import com.newoether.agora.model.citationRecords
-import com.newoether.agora.model.toMessageSegment
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.CitationAnchor
+import com.termux.plenum.model.CitationPolicy
+import com.termux.plenum.model.Participant
+import com.termux.plenum.model.citationRecords
+import com.termux.plenum.model.toMessageSegment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue

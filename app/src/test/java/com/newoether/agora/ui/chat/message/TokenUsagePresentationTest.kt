@@ -1,6 +1,6 @@
-package com.newoether.agora.ui.chat.message
+package com.termux.plenum.ui.chat.message
 
-import com.newoether.agora.model.TokenUsage
+import com.termux.plenum.model.TokenUsage
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

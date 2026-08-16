@@ -1,4 +1,4 @@
-package com.newoether.agora.diagnostics
+package com.termux.plenum.diagnostics
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

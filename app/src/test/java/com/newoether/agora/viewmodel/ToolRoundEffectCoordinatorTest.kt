@@ -1,8 +1,8 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.RunEffect
-import com.newoether.agora.model.RunEffectIdentity
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.RunEffect
+import com.termux.plenum.model.RunEffectIdentity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

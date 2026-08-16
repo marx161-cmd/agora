@@ -1,7 +1,7 @@
-package com.newoether.agora.util
+package com.termux.plenum.util
 
 import android.content.Context
-import com.newoether.agora.R
+import com.termux.plenum.R
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.*

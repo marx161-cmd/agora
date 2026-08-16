@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.chat
+package com.termux.plenum.ui.chat
 
 import androidx.compose.runtime.mutableStateMapOf
 import org.junit.Assert.assertEquals

@@ -1,6 +1,6 @@
-package com.newoether.agora.api.util
+package com.termux.plenum.api.util
 
-import com.newoether.agora.api.StreamEvent
+import com.termux.plenum.api.StreamEvent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

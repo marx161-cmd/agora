@@ -1,7 +1,7 @@
-package com.newoether.agora.mcp
+package com.termux.plenum.mcp
 
-import com.newoether.agora.data.McpServerConfig
-import com.newoether.agora.data.McpTransportType
+import com.termux.plenum.data.McpServerConfig
+import com.termux.plenum.data.McpTransportType
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json

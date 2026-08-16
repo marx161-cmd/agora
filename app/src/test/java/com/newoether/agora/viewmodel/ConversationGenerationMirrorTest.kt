@@ -1,9 +1,9 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.MessageSegment
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch

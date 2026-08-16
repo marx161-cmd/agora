@@ -1,7 +1,7 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.model.RunEffectIdentity
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.model.RunEffectIdentity
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -24,7 +24,7 @@ class GenerationFinalizerTest {
             pass = 3,
             effectId = "stop-7",
         )
-        val completion = CompletableDeferred<com.newoether.agora.model.ConversationCommand.PersistenceSettled>()
+        val completion = CompletableDeferred<com.termux.plenum.model.ConversationCommand.PersistenceSettled>()
         val finalizer = GenerationFinalizer(repository) { _, _ -> }
 
         val job = finalizer.launchStopFinalization(

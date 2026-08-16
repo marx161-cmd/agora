@@ -1,4 +1,4 @@
-package com.newoether.agora.model
+package com.termux.plenum.model
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -210,13 +210,13 @@ class RunUiProjectionTest {
         val messages = listOf(
             message("u0", "prompt", Participant.USER, "run-a", 0),
             message("m0", "answer", Participant.MODEL, "run-a", 1, parentId = "u0"),
-            message("${com.newoether.agora.util.Constants.COMPACT_MSG_PREFIX}0", "summary", Participant.MODEL, "compact", 0, parentId = "m0"),
+            message("${com.termux.plenum.util.Constants.COMPACT_MSG_PREFIX}0", "summary", Participant.MODEL, "compact", 0, parentId = "m0"),
         )
 
         val projected = RunUiProjection.project(messages, messages)
 
         assertTrue(projected.getValue("m0").showActions)
-        assertFalse(projected.getValue("${com.newoether.agora.util.Constants.COMPACT_MSG_PREFIX}0").showActions)
+        assertFalse(projected.getValue("${com.termux.plenum.util.Constants.COMPACT_MSG_PREFIX}0").showActions)
     }
 
     private fun message(

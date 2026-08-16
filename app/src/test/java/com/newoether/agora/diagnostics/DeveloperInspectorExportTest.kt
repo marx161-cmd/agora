@@ -1,11 +1,11 @@
-package com.newoether.agora.diagnostics
+package com.termux.plenum.diagnostics
 
-import com.newoether.agora.data.CustomProviderConfig
-import com.newoether.agora.model.ChatConversation
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.ConversationRuntimeTraceEntry
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
+import com.termux.plenum.data.CustomProviderConfig
+import com.termux.plenum.model.ChatConversation
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.ConversationRuntimeTraceEntry
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

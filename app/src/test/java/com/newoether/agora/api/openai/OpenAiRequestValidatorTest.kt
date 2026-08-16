@@ -1,19 +1,19 @@
-package com.newoether.agora.api.openai
+package com.termux.plenum.api.openai
 
-import com.newoether.agora.api.OpenAiChatRequest
-import com.newoether.agora.api.OpenAiContentPart
-import com.newoether.agora.api.OpenAiMessage
-import com.newoether.agora.api.OpenAiRequestFunction
-import com.newoether.agora.api.OpenAiRequestToolCall
-import com.newoether.agora.api.OpenAiResponseInputContent
-import com.newoether.agora.api.OpenAiResponseInputItem
-import com.newoether.agora.api.OpenAiResponseOutputItem
-import com.newoether.agora.api.OpenAiResponsesRequest
-import com.newoether.agora.api.util.RequestFormatException
-import com.newoether.agora.api.util.convertToOpenAiMessages
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.Participant
-import com.newoether.agora.viewmodel.projectGenerationInputMessages
+import com.termux.plenum.api.OpenAiChatRequest
+import com.termux.plenum.api.OpenAiContentPart
+import com.termux.plenum.api.OpenAiMessage
+import com.termux.plenum.api.OpenAiRequestFunction
+import com.termux.plenum.api.OpenAiRequestToolCall
+import com.termux.plenum.api.OpenAiResponseInputContent
+import com.termux.plenum.api.OpenAiResponseInputItem
+import com.termux.plenum.api.OpenAiResponseOutputItem
+import com.termux.plenum.api.OpenAiResponsesRequest
+import com.termux.plenum.api.util.RequestFormatException
+import com.termux.plenum.api.util.convertToOpenAiMessages
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.Participant
+import com.termux.plenum.viewmodel.projectGenerationInputMessages
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -94,7 +94,7 @@ class OpenAiRequestValidatorTest {
                     OpenAiContentPart(type = "text", text = "start"),
                     OpenAiContentPart(
                         type = "image_url",
-                        imageUrl = com.newoether.agora.api.OpenAiImageUrl("data:image/png;base64,AA=="),
+                        imageUrl = com.termux.plenum.api.OpenAiImageUrl("data:image/png;base64,AA=="),
                     ),
                 ),
             ),

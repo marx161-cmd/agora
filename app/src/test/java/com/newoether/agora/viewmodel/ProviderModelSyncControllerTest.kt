@@ -1,9 +1,9 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.api.LlmProvider
-import com.newoether.agora.api.ModelFetchTimeoutException
-import com.newoether.agora.data.repository.SettingsRepository
-import com.newoether.agora.util.Constants
+import com.termux.plenum.api.LlmProvider
+import com.termux.plenum.api.ModelFetchTimeoutException
+import com.termux.plenum.data.repository.SettingsRepository
+import com.termux.plenum.util.Constants
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify

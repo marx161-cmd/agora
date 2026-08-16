@@ -1,11 +1,11 @@
-package com.newoether.agora.tool
+package com.termux.plenum.tool
 
-import com.newoether.agora.data.local.ChatEntity
-import com.newoether.agora.data.local.MessageEntity
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
-import com.newoether.agora.viewmodel.GenerationContext
+import com.termux.plenum.data.local.ChatEntity
+import com.termux.plenum.data.local.MessageEntity
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
+import com.termux.plenum.viewmodel.GenerationContext
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

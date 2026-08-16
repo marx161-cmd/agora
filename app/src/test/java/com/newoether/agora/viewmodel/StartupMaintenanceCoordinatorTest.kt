@@ -1,12 +1,12 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.data.EmbeddingModelConfig
-import com.newoether.agora.data.EmbeddingModelType
-import com.newoether.agora.data.CustomProviderIdentityMigration
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.data.repository.SettingsRepository
-import com.newoether.agora.util.SnackbarEvent
-import com.newoether.agora.util.UpdateInfo
+import com.termux.plenum.data.EmbeddingModelConfig
+import com.termux.plenum.data.EmbeddingModelType
+import com.termux.plenum.data.CustomProviderIdentityMigration
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.data.repository.SettingsRepository
+import com.termux.plenum.util.SnackbarEvent
+import com.termux.plenum.util.UpdateInfo
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder

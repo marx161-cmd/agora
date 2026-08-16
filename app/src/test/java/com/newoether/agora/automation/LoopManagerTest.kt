@@ -1,9 +1,9 @@
-package com.newoether.agora.automation
+package com.termux.plenum.automation
 
-import com.newoether.agora.data.local.ChatEntity
-import com.newoether.agora.data.local.LoopEntity
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.data.repository.TaskRepository
+import com.termux.plenum.data.local.ChatEntity
+import com.termux.plenum.data.local.LoopEntity
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.data.repository.TaskRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

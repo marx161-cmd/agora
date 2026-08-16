@@ -1,4 +1,4 @@
-package com.newoether.agora.mcp
+package com.termux.plenum.mcp
 
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject

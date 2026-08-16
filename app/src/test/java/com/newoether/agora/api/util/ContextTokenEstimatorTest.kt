@@ -1,16 +1,16 @@
-package com.newoether.agora.api.util
+package com.termux.plenum.api.util
 
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.Participant
-import com.newoether.agora.util.Constants
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.MessageSegment
+import com.termux.plenum.model.Participant
+import com.termux.plenum.util.Constants
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.newoether.agora.api.ToolDefinition
-import com.newoether.agora.api.ToolFunction
-import com.newoether.agora.api.ToolParameters
-import com.newoether.agora.api.ToolProperty
+import com.termux.plenum.api.ToolDefinition
+import com.termux.plenum.api.ToolFunction
+import com.termux.plenum.api.ToolParameters
+import com.termux.plenum.api.ToolProperty
 
 class ContextTokenEstimatorTest {
 

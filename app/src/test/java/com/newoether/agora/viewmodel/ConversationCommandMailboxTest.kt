@@ -1,11 +1,11 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.model.ConversationCommand
-import com.newoether.agora.model.ConversationRuntimeReducer
-import com.newoether.agora.model.RunEffect
-import com.newoether.agora.model.RunEffectIdentity
-import com.newoether.agora.model.RunState
-import com.newoether.agora.model.RuntimeRunIdentity
+import com.termux.plenum.model.ConversationCommand
+import com.termux.plenum.model.ConversationRuntimeReducer
+import com.termux.plenum.model.RunEffect
+import com.termux.plenum.model.RunEffectIdentity
+import com.termux.plenum.model.RunState
+import com.termux.plenum.model.RuntimeRunIdentity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

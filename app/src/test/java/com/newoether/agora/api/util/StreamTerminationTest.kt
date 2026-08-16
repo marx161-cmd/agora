@@ -1,8 +1,8 @@
-package com.newoether.agora.api.util
+package com.termux.plenum.api.util
 
-import com.newoether.agora.api.GenerationError
-import com.newoether.agora.api.StreamEvent
-import com.newoether.agora.model.CitationRecord
+import com.termux.plenum.api.GenerationError
+import com.termux.plenum.api.StreamEvent
+import com.termux.plenum.model.CitationRecord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

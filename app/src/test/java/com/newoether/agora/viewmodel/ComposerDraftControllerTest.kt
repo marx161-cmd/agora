@@ -1,9 +1,9 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.data.local.ChatEntity
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.model.SelectedAttachment
-import com.newoether.agora.util.DebugLog
+import com.termux.plenum.data.local.ChatEntity
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.model.SelectedAttachment
+import com.termux.plenum.util.DebugLog
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify

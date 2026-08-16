@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.settings
+package com.termux.plenum.ui.settings
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

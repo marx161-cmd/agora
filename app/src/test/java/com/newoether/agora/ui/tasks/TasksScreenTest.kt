@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.tasks
+package com.termux.plenum.ui.tasks
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

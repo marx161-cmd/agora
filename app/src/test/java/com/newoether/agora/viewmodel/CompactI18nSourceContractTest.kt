@@ -1,4 +1,4 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
 import java.io.File
 import org.junit.Assert.assertFalse

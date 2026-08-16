@@ -1,6 +1,6 @@
-package com.newoether.agora.data.local.migration
+package com.termux.plenum.data.local.migration
 
-import com.newoether.agora.model.Participant
+import com.termux.plenum.model.Participant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

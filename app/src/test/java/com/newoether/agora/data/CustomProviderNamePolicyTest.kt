@@ -1,6 +1,6 @@
-package com.newoether.agora.data
+package com.termux.plenum.data
 
-import com.newoether.agora.util.Constants
+import com.termux.plenum.util.Constants
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

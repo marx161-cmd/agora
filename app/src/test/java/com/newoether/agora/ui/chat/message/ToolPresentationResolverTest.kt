@@ -1,7 +1,7 @@
-package com.newoether.agora.ui.chat.message
+package com.termux.plenum.ui.chat.message
 
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.ToolExecutionStates
+import com.termux.plenum.model.MessageSegment
+import com.termux.plenum.model.ToolExecutionStates
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int

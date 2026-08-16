@@ -1,7 +1,7 @@
-package com.newoether.agora.ui.chat
+package com.termux.plenum.ui.chat
 
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.Participant
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.Participant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

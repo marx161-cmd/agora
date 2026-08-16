@@ -1,6 +1,6 @@
-package com.newoether.agora.tool
+package com.termux.plenum.tool
 
-import com.newoether.agora.model.ToolCallData
+import com.termux.plenum.model.ToolCallData
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json

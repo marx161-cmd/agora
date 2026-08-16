@@ -1,12 +1,12 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.api.anthropic.AnthropicProvider
-import com.newoether.agora.api.gemini.GeminiProvider
-import com.newoether.agora.api.openai.CustomOpenAiProvider
-import com.newoether.agora.data.CustomEndpointProtocol
-import com.newoether.agora.data.CustomEndpointResolution
-import com.newoether.agora.data.CustomProviderConfig
-import com.newoether.agora.util.Constants
+import com.termux.plenum.api.anthropic.AnthropicProvider
+import com.termux.plenum.api.gemini.GeminiProvider
+import com.termux.plenum.api.openai.CustomOpenAiProvider
+import com.termux.plenum.data.CustomEndpointProtocol
+import com.termux.plenum.data.CustomEndpointResolution
+import com.termux.plenum.data.CustomProviderConfig
+import com.termux.plenum.util.Constants
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

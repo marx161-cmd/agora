@@ -1,4 +1,4 @@
-package com.newoether.agora.tool
+package com.termux.plenum.tool
 
 import java.io.File
 import org.junit.Assert.assertFalse

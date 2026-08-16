@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.theme
+package com.termux.plenum.ui.theme
 
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals

@@ -1,11 +1,11 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.data.AutoBackupManager
-import com.newoether.agora.data.BackupResult
-import com.newoether.agora.data.MemoryManager
-import com.newoether.agora.data.local.ChatEntity
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.data.repository.SettingsRepository
+import com.termux.plenum.data.AutoBackupManager
+import com.termux.plenum.data.BackupResult
+import com.termux.plenum.data.MemoryManager
+import com.termux.plenum.data.local.ChatEntity
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.data.repository.SettingsRepository
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerifyOrder

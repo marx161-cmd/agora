@@ -1,4 +1,4 @@
-package com.newoether.agora.data.local.migration
+package com.termux.plenum.data.local.migration
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

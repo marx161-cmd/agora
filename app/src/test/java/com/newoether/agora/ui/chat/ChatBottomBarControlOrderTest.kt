@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.chat
+package com.termux.plenum.ui.chat
 
 import java.io.File
 import org.junit.Assert.assertEquals

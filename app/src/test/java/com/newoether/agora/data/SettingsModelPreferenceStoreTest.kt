@@ -1,4 +1,4 @@
-package com.newoether.agora.data
+package com.termux.plenum.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences

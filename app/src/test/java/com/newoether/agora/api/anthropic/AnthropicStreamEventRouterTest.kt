@@ -1,6 +1,6 @@
-package com.newoether.agora.api.anthropic
+package com.termux.plenum.api.anthropic
 
-import com.newoether.agora.api.StreamEvent
+import com.termux.plenum.api.StreamEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -1,9 +1,9 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.model.RunEffect
-import com.newoether.agora.model.RunEffectIdentity
-import com.newoether.agora.model.RunEndReason
-import com.newoether.agora.model.RunStatus
+import com.termux.plenum.model.RunEffect
+import com.termux.plenum.model.RunEffectIdentity
+import com.termux.plenum.model.RunEndReason
+import com.termux.plenum.model.RunStatus
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame

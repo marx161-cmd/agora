@@ -1,15 +1,15 @@
-package com.newoether.agora.data.repository
+package com.termux.plenum.data.repository
 
-import com.newoether.agora.data.local.ChatDao
-import com.newoether.agora.data.local.MessageStreamCheckpoint
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.CitationAnchor
-import com.newoether.agora.model.CitationPolicy
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
-import com.newoether.agora.model.TokenUsage
-import com.newoether.agora.model.toMessageSegment
+import com.termux.plenum.data.local.ChatDao
+import com.termux.plenum.data.local.MessageStreamCheckpoint
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.CitationAnchor
+import com.termux.plenum.model.CitationPolicy
+import com.termux.plenum.model.MessageSegment
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
+import com.termux.plenum.model.TokenUsage
+import com.termux.plenum.model.toMessageSegment
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

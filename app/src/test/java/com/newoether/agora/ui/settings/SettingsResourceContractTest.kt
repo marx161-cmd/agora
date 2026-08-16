@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.settings
+package com.termux.plenum.ui.settings
 
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory

@@ -1,12 +1,12 @@
-package com.newoether.agora.ui.chat
+package com.termux.plenum.ui.chat
 
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
-import com.newoether.agora.model.SelectedAttachment
-import com.newoether.agora.ui.chat.message.assistantActionAvailability
-import com.newoether.agora.ui.chat.message.assistantActionsVisible
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.MessageSegment
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
+import com.termux.plenum.model.SelectedAttachment
+import com.termux.plenum.ui.chat.message.assistantActionAvailability
+import com.termux.plenum.ui.chat.message.assistantActionsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame

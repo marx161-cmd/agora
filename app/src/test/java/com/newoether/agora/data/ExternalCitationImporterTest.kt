@@ -1,7 +1,7 @@
-package com.newoether.agora.data
+package com.termux.plenum.data
 
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.citationRecords
+import com.termux.plenum.model.MessageSegment
+import com.termux.plenum.model.citationRecords
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive

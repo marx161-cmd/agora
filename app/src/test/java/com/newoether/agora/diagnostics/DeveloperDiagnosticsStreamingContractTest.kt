@@ -1,4 +1,4 @@
-package com.newoether.agora.diagnostics
+package com.termux.plenum.diagnostics
 
 import java.io.File
 import org.junit.Assert.assertEquals

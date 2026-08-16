@@ -1,10 +1,10 @@
-package com.newoether.agora.ui.chat
+package com.termux.plenum.ui.chat
 
-import com.newoether.agora.data.ConversationSettings
-import com.newoether.agora.data.CustomEndpointProtocol
-import com.newoether.agora.data.CustomProviderConfig
-import com.newoether.agora.model.OpenAiServiceTiers
-import com.newoether.agora.util.Constants
+import com.termux.plenum.data.ConversationSettings
+import com.termux.plenum.data.CustomEndpointProtocol
+import com.termux.plenum.data.CustomProviderConfig
+import com.termux.plenum.model.OpenAiServiceTiers
+import com.termux.plenum.util.Constants
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

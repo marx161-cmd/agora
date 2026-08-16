@@ -1,7 +1,7 @@
-package com.newoether.agora.data.local.migration
+package com.termux.plenum.data.local.migration
 
-import com.newoether.agora.model.MessagePersistenceGuard
-import com.newoether.agora.util.Constants
+import com.termux.plenum.model.MessagePersistenceGuard
+import com.termux.plenum.util.Constants
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

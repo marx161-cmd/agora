@@ -1,11 +1,11 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.data.local.MessageEntity
-import com.newoether.agora.model.CitationRecord
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
-import com.newoether.agora.model.toMessageSegment
+import com.termux.plenum.data.local.MessageEntity
+import com.termux.plenum.model.CitationRecord
+import com.termux.plenum.model.MessageSegment
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
+import com.termux.plenum.model.toMessageSegment
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals

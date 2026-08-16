@@ -1,8 +1,8 @@
-package com.newoether.agora.api.openai
+package com.termux.plenum.api.openai
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import com.newoether.agora.util.DebugLog
+import com.termux.plenum.util.DebugLog
 import io.mockk.every
 import io.mockk.mockk
 import java.net.InetAddress

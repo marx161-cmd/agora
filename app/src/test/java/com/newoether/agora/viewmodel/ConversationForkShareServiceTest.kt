@@ -1,8 +1,8 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.data.local.MessageEntity
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
+import com.termux.plenum.data.local.MessageEntity
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

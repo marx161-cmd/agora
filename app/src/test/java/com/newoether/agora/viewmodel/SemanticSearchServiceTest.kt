@@ -1,8 +1,8 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.data.EmbeddingModelConfig
-import com.newoether.agora.data.EmbeddingModelType
-import com.newoether.agora.data.repository.SettingsRepository
+import com.termux.plenum.data.EmbeddingModelConfig
+import com.termux.plenum.data.EmbeddingModelType
+import com.termux.plenum.data.repository.SettingsRepository
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow

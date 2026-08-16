@@ -1,4 +1,4 @@
-package com.newoether.agora.api.gemini
+package com.termux.plenum.api.gemini
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

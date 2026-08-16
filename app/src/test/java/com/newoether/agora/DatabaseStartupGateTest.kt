@@ -1,6 +1,6 @@
-package com.newoether.agora
+package com.termux.plenum
 
-import com.newoether.agora.data.local.DatabaseCompatibility
+import com.termux.plenum.data.local.DatabaseCompatibility
 import java.io.IOException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

@@ -1,6 +1,6 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.api.LlmProvider
+import com.termux.plenum.api.LlmProvider
 import io.mockk.mockk
 
 internal fun testGenerationAdmissionSnapshot(

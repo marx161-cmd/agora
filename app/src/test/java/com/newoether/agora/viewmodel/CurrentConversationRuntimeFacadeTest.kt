@@ -1,4 +1,4 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
 import io.mockk.every
 import io.mockk.mockk

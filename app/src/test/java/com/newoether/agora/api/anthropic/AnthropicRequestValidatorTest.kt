@@ -1,6 +1,6 @@
-package com.newoether.agora.api.anthropic
+package com.termux.plenum.api.anthropic
 
-import com.newoether.agora.api.util.RequestFormatException
+import com.termux.plenum.api.util.RequestFormatException
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertTrue
 import org.junit.Test

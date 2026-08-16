@@ -1,9 +1,9 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.api.ToolDefinition
-import com.newoether.agora.model.RunEffectIdentity
-import com.newoether.agora.tool.ToolExecutionEvent
-import com.newoether.agora.tool.ToolProvider
+import com.termux.plenum.api.ToolDefinition
+import com.termux.plenum.model.RunEffectIdentity
+import com.termux.plenum.tool.ToolExecutionEvent
+import com.termux.plenum.tool.ToolProvider
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

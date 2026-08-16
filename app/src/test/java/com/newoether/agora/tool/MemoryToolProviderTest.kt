@@ -1,7 +1,7 @@
-package com.newoether.agora.tool
+package com.termux.plenum.tool
 
-import com.newoether.agora.data.MemoryManager
-import com.newoether.agora.viewmodel.GenerationContext
+import com.termux.plenum.data.MemoryManager
+import com.termux.plenum.viewmodel.GenerationContext
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk

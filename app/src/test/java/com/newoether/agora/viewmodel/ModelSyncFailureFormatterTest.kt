@@ -1,9 +1,9 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.api.ModelFetchEmptyResultException
-import com.newoether.agora.api.ModelFetchHttpException
-import com.newoether.agora.api.ModelFetchInvalidResponseException
-import com.newoether.agora.api.ModelFetchTimeoutException
+import com.termux.plenum.api.ModelFetchEmptyResultException
+import com.termux.plenum.api.ModelFetchHttpException
+import com.termux.plenum.api.ModelFetchInvalidResponseException
+import com.termux.plenum.api.ModelFetchTimeoutException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

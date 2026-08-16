@@ -1,13 +1,13 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.api.GenerationError
-import com.newoether.agora.api.LlmProvider
-import com.newoether.agora.api.ProviderConfig
-import com.newoether.agora.api.StreamEvent
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.CitationRecord
-import com.newoether.agora.model.Participant
-import com.newoether.agora.model.RunEffectIdentity
+import com.termux.plenum.api.GenerationError
+import com.termux.plenum.api.LlmProvider
+import com.termux.plenum.api.ProviderConfig
+import com.termux.plenum.api.StreamEvent
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.CitationRecord
+import com.termux.plenum.model.Participant
+import com.termux.plenum.model.RunEffectIdentity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow

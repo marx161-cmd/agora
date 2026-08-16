@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.motion
+package com.termux.plenum.ui.motion
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

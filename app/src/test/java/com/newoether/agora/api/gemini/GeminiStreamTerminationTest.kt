@@ -1,6 +1,6 @@
-package com.newoether.agora.api.gemini
+package com.termux.plenum.api.gemini
 
-import com.newoether.agora.api.GenerationError
+import com.termux.plenum.api.GenerationError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

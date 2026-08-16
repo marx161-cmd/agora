@@ -1,7 +1,7 @@
-package com.newoether.agora.tool
+package com.termux.plenum.tool
 
-import com.newoether.agora.data.EmbeddingIndexer
-import com.newoether.agora.data.local.EmbeddingSearchRow
+import com.termux.plenum.data.EmbeddingIndexer
+import com.termux.plenum.data.local.EmbeddingSearchRow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

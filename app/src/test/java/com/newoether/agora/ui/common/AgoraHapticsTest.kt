@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.common
+package com.termux.plenum.ui.common
 
 import android.os.Build
 import android.view.HapticFeedbackConstants

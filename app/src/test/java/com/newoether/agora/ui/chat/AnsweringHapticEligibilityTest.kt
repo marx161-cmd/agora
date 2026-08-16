@@ -1,11 +1,11 @@
-package com.newoether.agora.ui.chat
+package com.termux.plenum.ui.chat
 
-import com.newoether.agora.TopLevelPresentation
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
-import com.newoether.agora.viewmodel.ConversationGenerationSnapshot
+import com.termux.plenum.TopLevelPresentation
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.MessageSegment
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
+import com.termux.plenum.viewmodel.ConversationGenerationSnapshot
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

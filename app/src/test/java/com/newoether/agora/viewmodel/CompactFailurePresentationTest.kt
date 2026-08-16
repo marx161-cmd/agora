@@ -1,6 +1,6 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.R
+import com.termux.plenum.R
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

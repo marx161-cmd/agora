@@ -1,9 +1,9 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.api.HttpClient
-import com.newoether.agora.data.LocalChatModelConfig
-import com.newoether.agora.data.repository.SettingsRepository
-import com.newoether.agora.util.Constants
+import com.termux.plenum.api.HttpClient
+import com.termux.plenum.data.LocalChatModelConfig
+import com.termux.plenum.data.repository.SettingsRepository
+import com.termux.plenum.util.Constants
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

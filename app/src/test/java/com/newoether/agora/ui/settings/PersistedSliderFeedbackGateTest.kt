@@ -1,6 +1,6 @@
-package com.newoether.agora.ui.settings
+package com.termux.plenum.ui.settings
 
-import com.newoether.agora.ui.common.PersistedSliderFeedbackGate
+import com.termux.plenum.ui.common.PersistedSliderFeedbackGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

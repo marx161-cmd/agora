@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.chat.message
+package com.termux.plenum.ui.chat.message
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
@@ -8,10 +8,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import com.mikepenz.markdown.annotator.DefaultAnnotatorSettings
 import com.mikepenz.markdown.model.markdownAnnotator
-import com.newoether.agora.model.CitationAnchor
-import com.newoether.agora.model.CitationPolicy
-import com.newoether.agora.model.CitationRecord
-import com.newoether.agora.model.MessageSegment
+import com.termux.plenum.model.CitationAnchor
+import com.termux.plenum.model.CitationPolicy
+import com.termux.plenum.model.CitationRecord
+import com.termux.plenum.model.MessageSegment
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.parser.MarkdownParser
 import org.junit.Assert.assertEquals

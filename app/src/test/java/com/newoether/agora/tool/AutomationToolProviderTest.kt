@@ -1,10 +1,10 @@
-package com.newoether.agora.tool
+package com.termux.plenum.tool
 
-import com.newoether.agora.automation.LoopManager
-import com.newoether.agora.automation.TaskManager
-import com.newoether.agora.data.local.LoopEntity
-import com.newoether.agora.data.local.TaskEntity
-import com.newoether.agora.viewmodel.GenerationContext
+import com.termux.plenum.automation.LoopManager
+import com.termux.plenum.automation.TaskManager
+import com.termux.plenum.data.local.LoopEntity
+import com.termux.plenum.data.local.TaskEntity
+import com.termux.plenum.viewmodel.GenerationContext
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

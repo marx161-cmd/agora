@@ -1,4 +1,4 @@
-package com.newoether.agora.ui
+package com.termux.plenum.ui
 
 import java.io.File
 import org.junit.Assert.assertEquals

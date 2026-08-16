@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.chat.message
+package com.termux.plenum.ui.chat.message
 
 import java.io.File
 import org.junit.Assert.assertFalse

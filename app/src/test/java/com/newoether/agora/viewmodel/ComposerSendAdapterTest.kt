@@ -1,6 +1,6 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.model.SelectedAttachment
+import com.termux.plenum.model.SelectedAttachment
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

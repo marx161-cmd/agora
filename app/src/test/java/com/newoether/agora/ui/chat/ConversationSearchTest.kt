@@ -1,9 +1,9 @@
-package com.newoether.agora.ui.chat
+package com.termux.plenum.ui.chat
 
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.CitationPolicy
-import com.newoether.agora.model.Participant
-import com.newoether.agora.model.toMessageSegment
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.CitationPolicy
+import com.termux.plenum.model.Participant
+import com.termux.plenum.model.toMessageSegment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -1,4 +1,4 @@
-package com.newoether.agora.model
+package com.termux.plenum.model
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

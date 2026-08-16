@@ -1,7 +1,7 @@
-package com.newoether.agora.data.repository
+package com.termux.plenum.data.repository
 
-import com.newoether.agora.data.local.ChatDao
-import com.newoether.agora.util.DebugLog
+import com.termux.plenum.data.local.ChatDao
+import com.termux.plenum.util.DebugLog
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

@@ -1,11 +1,11 @@
-package com.newoether.agora.api.util
+package com.termux.plenum.api.util
 
-import com.newoether.agora.api.OpenAiContentPart
-import com.newoether.agora.api.OpenAiImageUrl
-import com.newoether.agora.api.OpenAiMessage
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.Participant
-import com.newoether.agora.util.Constants
+import com.termux.plenum.api.OpenAiContentPart
+import com.termux.plenum.api.OpenAiImageUrl
+import com.termux.plenum.api.OpenAiMessage
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.Participant
+import com.termux.plenum.util.Constants
 import org.junit.Assert.*
 import org.junit.Test
 

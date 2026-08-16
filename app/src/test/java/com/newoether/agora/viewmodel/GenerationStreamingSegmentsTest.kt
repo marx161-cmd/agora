@@ -1,13 +1,13 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.CitationAnchor
-import com.newoether.agora.model.CitationPolicy
-import com.newoether.agora.model.MessagePersistenceGuard
-import com.newoether.agora.model.MessageSegment
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.citationRecords
-import com.newoether.agora.model.toMessageSegment
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.CitationAnchor
+import com.termux.plenum.model.CitationPolicy
+import com.termux.plenum.model.MessagePersistenceGuard
+import com.termux.plenum.model.MessageSegment
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.citationRecords
+import com.termux.plenum.model.toMessageSegment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -241,7 +241,7 @@ class GenerationStreamingSegmentsTest {
             id = "compact",
             parentId = "parent",
             text = "summary",
-            participant = com.newoether.agora.model.Participant.MODEL,
+            participant = com.termux.plenum.model.Participant.MODEL,
             status = MessageStatus.SUCCESS,
             runId = "fresh-run",
             runSequence = 0,

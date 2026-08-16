@@ -1,4 +1,4 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest

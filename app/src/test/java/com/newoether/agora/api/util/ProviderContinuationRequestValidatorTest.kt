@@ -1,25 +1,25 @@
-package com.newoether.agora.api.util
+package com.termux.plenum.api.util
 
-import com.newoether.agora.api.OpenAiChatRequest
-import com.newoether.agora.api.OpenAiFunctionCall
-import com.newoether.agora.api.OpenAiMessage
-import com.newoether.agora.api.OpenAiRequestFunction
-import com.newoether.agora.api.OpenAiRequestToolCall
-import com.newoether.agora.api.OpenAiToolCall
-import com.newoether.agora.api.anthropic.AnthropicContentPart
-import com.newoether.agora.api.anthropic.AnthropicMessage
-import com.newoether.agora.api.anthropic.AnthropicRequest
-import com.newoether.agora.api.anthropic.requireValidWireFormat
-import com.newoether.agora.api.gemini.ApiGenerateContentRequest
-import com.newoether.agora.api.gemini.ApiRequestContent
-import com.newoether.agora.api.gemini.ApiRequestPart
-import com.newoether.agora.api.gemini.GeminiFunctionCall
-import com.newoether.agora.api.gemini.GeminiFunctionResponse
-import com.newoether.agora.api.gemini.requireValidWireFormat
-import com.newoether.agora.api.ollama.OllamaChatRequest
-import com.newoether.agora.api.ollama.OllamaMessage
-import com.newoether.agora.api.ollama.requireValidWireFormat
-import com.newoether.agora.api.openai.requireValidWireFormat
+import com.termux.plenum.api.OpenAiChatRequest
+import com.termux.plenum.api.OpenAiFunctionCall
+import com.termux.plenum.api.OpenAiMessage
+import com.termux.plenum.api.OpenAiRequestFunction
+import com.termux.plenum.api.OpenAiRequestToolCall
+import com.termux.plenum.api.OpenAiToolCall
+import com.termux.plenum.api.anthropic.AnthropicContentPart
+import com.termux.plenum.api.anthropic.AnthropicMessage
+import com.termux.plenum.api.anthropic.AnthropicRequest
+import com.termux.plenum.api.anthropic.requireValidWireFormat
+import com.termux.plenum.api.gemini.ApiGenerateContentRequest
+import com.termux.plenum.api.gemini.ApiRequestContent
+import com.termux.plenum.api.gemini.ApiRequestPart
+import com.termux.plenum.api.gemini.GeminiFunctionCall
+import com.termux.plenum.api.gemini.GeminiFunctionResponse
+import com.termux.plenum.api.gemini.requireValidWireFormat
+import com.termux.plenum.api.ollama.OllamaChatRequest
+import com.termux.plenum.api.ollama.OllamaMessage
+import com.termux.plenum.api.ollama.requireValidWireFormat
+import com.termux.plenum.api.openai.requireValidWireFormat
 import kotlinx.serialization.json.JsonObject
 import org.junit.Test
 
@@ -133,7 +133,7 @@ class ProviderContinuationRequestValidatorTest {
         ).requireValidWireFormat()
     }
 
-    private fun text(value: String) = com.newoether.agora.api.OpenAiContentPart(
+    private fun text(value: String) = com.termux.plenum.api.OpenAiContentPart(
         type = "text",
         text = value,
     )

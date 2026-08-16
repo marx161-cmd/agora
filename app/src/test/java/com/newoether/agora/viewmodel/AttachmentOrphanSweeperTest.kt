@@ -1,11 +1,11 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.data.local.ConversationDraftAttachmentReference
-import com.newoether.agora.data.local.MessageAttachmentReference
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.model.AttachmentItem
-import com.newoether.agora.model.AttachmentMeta
-import com.newoether.agora.model.SelectedAttachment
+import com.termux.plenum.data.local.ConversationDraftAttachmentReference
+import com.termux.plenum.data.local.MessageAttachmentReference
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.model.AttachmentItem
+import com.termux.plenum.model.AttachmentMeta
+import com.termux.plenum.model.SelectedAttachment
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

@@ -1,4 +1,4 @@
-package com.newoether.agora.ui.chat
+package com.termux.plenum.ui.chat
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

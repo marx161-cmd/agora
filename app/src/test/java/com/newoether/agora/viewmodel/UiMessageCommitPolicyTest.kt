@@ -1,7 +1,7 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.model.ChatMessage
-import com.newoether.agora.model.Participant
+import com.termux.plenum.model.ChatMessage
+import com.termux.plenum.model.Participant
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -30,7 +30,7 @@ class UiMessageCommitPolicyTest {
         val before = message("before", "before")
         val target = message("target", "old text")
         val suffix = message("suffix", "must survive")
-        val replacement = target.copy(text = "", status = com.newoether.agora.model.MessageStatus.SENDING)
+        val replacement = target.copy(text = "", status = com.termux.plenum.model.MessageStatus.SENDING)
 
         val merged = UiMessageCommitPolicy.upsert(
             existing = listOf(before, target, suffix),

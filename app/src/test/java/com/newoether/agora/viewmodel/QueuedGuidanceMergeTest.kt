@@ -1,7 +1,7 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.model.AttachmentItem
-import com.newoether.agora.model.AttachmentMeta
+import com.termux.plenum.model.AttachmentItem
+import com.termux.plenum.model.AttachmentMeta
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString

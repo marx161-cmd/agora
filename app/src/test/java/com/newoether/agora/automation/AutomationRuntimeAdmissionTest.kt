@@ -1,10 +1,10 @@
-package com.newoether.agora.automation
+package com.termux.plenum.automation
 
-import com.newoether.agora.model.RunEffectIdentity
-import com.newoether.agora.model.RunEndReason
-import com.newoether.agora.model.RunStatus
-import com.newoether.agora.viewmodel.ConversationGenerationState
-import com.newoether.agora.viewmodel.QueuedSend
+import com.termux.plenum.model.RunEffectIdentity
+import com.termux.plenum.model.RunEndReason
+import com.termux.plenum.model.RunStatus
+import com.termux.plenum.viewmodel.ConversationGenerationState
+import com.termux.plenum.viewmodel.QueuedSend
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

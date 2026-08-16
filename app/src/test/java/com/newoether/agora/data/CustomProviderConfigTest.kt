@@ -1,4 +1,4 @@
-package com.newoether.agora.data
+package com.termux.plenum.data
 
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString

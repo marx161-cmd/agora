@@ -1,11 +1,11 @@
-package com.newoether.agora.data.repository
+package com.termux.plenum.data.repository
 
-import com.newoether.agora.data.local.MessageEntity
-import com.newoether.agora.model.CitationPolicy
-import com.newoether.agora.model.MessagePersistenceGuard
-import com.newoether.agora.model.MessageStatus
-import com.newoether.agora.model.Participant
-import com.newoether.agora.model.toMessageSegment
+import com.termux.plenum.data.local.MessageEntity
+import com.termux.plenum.model.CitationPolicy
+import com.termux.plenum.model.MessagePersistenceGuard
+import com.termux.plenum.model.MessageStatus
+import com.termux.plenum.model.Participant
+import com.termux.plenum.model.toMessageSegment
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

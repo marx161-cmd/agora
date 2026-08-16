@@ -1,4 +1,4 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runCurrent

@@ -1,12 +1,12 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
 import android.content.Context
-import com.newoether.agora.R
-import com.newoether.agora.data.ConversationSettings
-import com.newoether.agora.data.CustomProviderConfig
-import com.newoether.agora.data.MemoryManager
-import com.newoether.agora.data.repository.ConversationRepository
-import com.newoether.agora.data.repository.SettingsRepository
+import com.termux.plenum.R
+import com.termux.plenum.data.ConversationSettings
+import com.termux.plenum.data.CustomProviderConfig
+import com.termux.plenum.data.MemoryManager
+import com.termux.plenum.data.repository.ConversationRepository
+import com.termux.plenum.data.repository.SettingsRepository
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow

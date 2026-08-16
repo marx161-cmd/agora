@@ -1,7 +1,7 @@
-package com.newoether.agora.viewmodel
+package com.termux.plenum.viewmodel
 
-import com.newoether.agora.R
-import com.newoether.agora.api.GenerationError
+import com.termux.plenum.R
+import com.termux.plenum.api.GenerationError
 import android.content.Context
 import io.mockk.every
 import io.mockk.mockk

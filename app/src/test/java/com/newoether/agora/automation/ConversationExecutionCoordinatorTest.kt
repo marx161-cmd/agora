@@ -1,4 +1,4 @@
-package com.newoether.agora.automation
+package com.termux.plenum.automation
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin

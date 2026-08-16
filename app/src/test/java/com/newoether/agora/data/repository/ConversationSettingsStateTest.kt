@@ -1,6 +1,6 @@
-package com.newoether.agora.data.repository
+package com.termux.plenum.data.repository
 
-import com.newoether.agora.data.ConversationSettings
+import com.termux.plenum.data.ConversationSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test

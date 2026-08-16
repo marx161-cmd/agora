@@ -1,6 +1,6 @@
-package com.newoether.agora.api
+package com.termux.plenum.api
 
-import com.newoether.agora.viewmodel.StreamScope
+import com.termux.plenum.viewmodel.StreamScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
