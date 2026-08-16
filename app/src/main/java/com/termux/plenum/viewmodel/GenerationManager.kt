@@ -140,6 +140,7 @@ class GenerationManager(
     private val context: android.content.Context,
     private val sandboxFactories: com.termux.plenum.sandbox.SandboxFactories? = null,
     private val phoneRagToolProvider: com.termux.plenum.embedding.npu.PhoneRagToolProvider? = null,
+    private val docRagToolProvider: com.termux.plenum.embedding.DocRagToolProvider? = null,
     private val subAgentToolProvider: com.termux.plenum.agent.SubAgentToolProvider? = null
 ) {
     var onMessagePersisted: ((messageId: String, text: String) -> Unit)? = null
@@ -164,6 +165,7 @@ class GenerationManager(
         add(imageGenToolProvider)
         add(shellToolProvider)
         if (phoneRagToolProvider != null) add(phoneRagToolProvider)
+        if (docRagToolProvider != null) add(docRagToolProvider)
         if (subAgentToolProvider != null) add(subAgentToolProvider)
     }
 
@@ -212,6 +214,9 @@ class GenerationManager(
 
     fun buildSubAgentTools(ctx: GenerationContext): List<ToolDefinition> =
         subAgentToolProvider?.definitions(ctx) ?: emptyList()
+
+    fun buildDocRagTools(ctx: GenerationContext): List<ToolDefinition> =
+        docRagToolProvider?.definitions(ctx) ?: emptyList()
 
 
     /** Semantic message search — delegates to [RagToolProvider], which owns the
@@ -286,18 +291,30 @@ class GenerationManager(
         ctx: GenerationContext
     ): Pair<List<ChatMessage>, ProviderConfig> {
         val dbMessages = conversations.getMessagesForConversationSnapshot(conversationId)
+        val messageById = dbMessages.associateBy { it.id }
+        val childrenByParent = dbMessages.groupBy { it.parentId }
+        val isToolId = { id: String -> id.startsWith(Constants.TOOL_MSG_PREFIX) || id.startsWith(Constants.RESULT_MSG_PREFIX) }
+
+        // Walk ancestor chain only far enough to fill the context window
+        // (stop early instead of walking to root then letting limitContext throw
+        // everything away downstream).
         val pathEntities = mutableListOf<MessageEntity>()
+        var nonToolCount = 0
+        val truncationBuffer = 8
         var currId: String? = parentId
         while (currId != null) {
-            val msg = dbMessages.find { it.id == currId } ?: break
+            val msg = messageById[currId] ?: break
             pathEntities.add(0, msg)
+            if (!isToolId(msg.id)) nonToolCount++
+            if (nonToolCount >= config.maxContextWindow + truncationBuffer) break
             currId = msg.parentId
         }
+
         // Inject tool call chains that are children of messages in the ancestor path.
         val expanded = mutableListOf<MessageEntity>()
         for (entity in pathEntities) {
-            val toolChildren = dbMessages
-                .filter { it.parentId == entity.id && it.id.startsWith(Constants.TOOL_MSG_PREFIX) }
+            val toolChildren = (childrenByParent[entity.id] ?: emptyList())
+                .filter { it.id.startsWith(Constants.TOOL_MSG_PREFIX) }
                 .sortedBy { it.timestamp }
             if (toolChildren.isEmpty()) {
                 expanded.add(entity)
@@ -308,17 +325,12 @@ class GenerationManager(
                     var safety = 0
                     while (pending.isNotEmpty() && safety < 100) {
                         val current = pending.removeAt(0)
-                        val children = dbMessages
-                            .filter { it.parentId == current.id && (it.id.startsWith(Constants.RESULT_MSG_PREFIX) || it.id.startsWith(Constants.TOOL_MSG_PREFIX)) }
+                        val children = (childrenByParent[current.id] ?: emptyList())
+                            .filter { isToolId(it.id) }
                             .sortedBy { it.timestamp }
                         for (child in children) {
                             val isResult = child.id.startsWith(Constants.RESULT_MSG_PREFIX)
                             if (isResult) {
-                                // Include result_ messages so providers can emit
-                                // correct tool_use/tool_result pairs. The result
-                                // data lives in TOOL_MSG segments too, but Anthropic
-                                // requires separate tool_result blocks in the next
-                                // user-role message.
                                 if (child !in expanded) {
                                     expanded.add(child)
                                 }
@@ -378,7 +390,8 @@ class GenerationManager(
         val imageGenTool = buildImageGenTool(ctx)
         val phoneRagTools = buildPhoneRagTools(ctx)
         val subAgentTools = buildSubAgentTools(ctx)
-        val allTools = memoryTools + webSearchTool + ragTool + imageGenTool + shellTool + fileTool + phoneRagTools + subAgentTools
+        val docRagTools = buildDocRagTools(ctx)
+        val allTools = memoryTools + webSearchTool + ragTool + imageGenTool + shellTool + fileTool + phoneRagTools + subAgentTools + docRagTools
         val providerConfig = ProviderConfig(
             apiKey = config.apiKey,
             modelId = config.modelId,

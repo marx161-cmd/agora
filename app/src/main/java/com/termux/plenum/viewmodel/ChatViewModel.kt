@@ -1,7 +1,6 @@
 package com.termux.plenum.viewmodel
 
 import android.app.Application
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
@@ -14,7 +13,7 @@ import com.termux.plenum.api.gemini.*
 import com.termux.plenum.api.local.*
 import com.termux.plenum.api.ollama.*
 import com.termux.plenum.api.openai.*
-import com.termux.plenum.api.dynamicbar.ChatDynamicBar
+
 import com.termux.plenum.data.AutoBackupManager
 import com.termux.plenum.data.BuiltInPrompts
 import com.termux.plenum.data.ClaudeChatImporter
@@ -110,6 +109,9 @@ class ChatViewModel(
 
     val phoneRagEngine = com.termux.plenum.embedding.npu.PhoneRagEngine(appContext)
     private val phoneRagToolProvider = com.termux.plenum.embedding.npu.PhoneRagToolProvider(phoneRagEngine)
+
+    val docRagStore = com.termux.plenum.embedding.DocRagStore(appContext)
+    val docRagToolProvider = com.termux.plenum.embedding.DocRagToolProvider(docRagStore)
 
     val subAgent = com.termux.plenum.agent.SubAgent(appContext, sandboxFactories!!.termux!!)
     private val subAgentOrchestrator = com.termux.plenum.agent.SubAgentOrchestrator(chatDao, subAgent)
@@ -210,26 +212,6 @@ class ChatViewModel(
                 ) { cacheMessagesForModel(active.id) })
             }
         }
-        // Push chat state to crDroid dynamic bar pill
-        viewModelScope.launch(Dispatchers.Default) {
-            allMessages.collect { messages ->
-                if (messages.isEmpty()) {
-                    com.termux.plenum.api.dynamicbar.ChatDynamicBar.dismiss(getApplication())
-                    return@collect
-                }
-                val lastMsgs = messages.takeLast(10).map { msg ->
-                    com.termux.plenum.api.dynamicbar.ChatDynamicBar.ChatMsg(
-                        content = msg.text,
-                        isFromUser = msg.participant == Participant.USER,
-                        timestamp = msg.timestamp,
-                    )
-                }
-                val isActive = _currentConversationId.value != null
-                com.termux.plenum.api.dynamicbar.ChatDynamicBar.push(
-                    getApplication(), lastMsgs, isActive,
-                )
-            }
-        }
         // Clean up orphaned embeddings (messages that no longer exist)
         viewModelScope.launch(Dispatchers.IO) {
             convRepo.deleteOrphanedEmbeddings()
@@ -293,6 +275,10 @@ class ChatViewModel(
             try {
                 phoneRagEngine.ensureInitialized()
             } catch (_: Exception) {}
+
+            try {
+                docRagStore.ensureInitialized()
+            } catch (_: Exception) {}
         }
     }
 
@@ -309,6 +295,7 @@ class ChatViewModel(
             context = appContext,
             sandboxFactories = sandboxFactories,
             phoneRagToolProvider = phoneRagToolProvider,
+            docRagToolProvider = docRagToolProvider,
             subAgentToolProvider = subAgentToolProvider
         ).also { gm ->
             gm.onMessagePersisted = { messageId, text ->
@@ -332,30 +319,9 @@ class ChatViewModel(
     }
     val isAlpineAvailable: Boolean = sandboxFactories?.alpine?.isAvailable() == true
 
-    private var dynamicBarInputReceiver: BroadcastReceiver? = null
-
-    private fun registerDynamicBarInput() {
-        val receiver = ChatDynamicBar.createInputReceiver()
-        ChatDynamicBar.onInputReceived = { text ->
-            val trimmed = text.trim()
-            if (trimmed.isNotEmpty()) sendMessage(trimmed)
-        }
-        try {
-            ChatDynamicBar.register(getApplication(), receiver)
-            dynamicBarInputReceiver = receiver
-        } catch (e: Exception) {
-            ChatDynamicBar.onInputReceived = null
-            DebugLog.e("ChatViewModel", "Failed to register dynamic bar input receiver", e)
-        }
-    }
 
     override fun onCleared() {
         super.onCleared()
-        dynamicBarInputReceiver?.let { receiver ->
-            runCatching { getApplication<Application>().unregisterReceiver(receiver) }
-        }
-        dynamicBarInputReceiver = null
-        ChatDynamicBar.onInputReceived = null
         termuxSandboxManager?.close()
         alpineSandboxManager?.close()
         localProvider.close()
@@ -608,7 +574,6 @@ class ChatViewModel(
     val systemPromptCount: StateFlow<Int> = _systemPromptCount.asStateFlow()
 
     init {
-        registerDynamicBarInput()
         startInitJobs()
         viewModelScope.launch {
             _currentConversationId.collectLatest { id ->

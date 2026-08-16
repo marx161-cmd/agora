@@ -26,7 +26,7 @@ import java.util.Locale
 class SandboxDocumentsProvider : DocumentsProvider() {
 
     companion object {
-        const val ROOT_ID = "agora_sandbox"
+        const val ROOT_ID = "plenum_sandbox"
         const val ROOT_DOCUMENT_ID = "home"
         const val DEFAULT_AUTHORITY_SUFFIX = "documents"
 
@@ -68,7 +68,7 @@ class SandboxDocumentsProvider : DocumentsProvider() {
             newRow().apply {
                 add(Root.COLUMN_ROOT_ID, ROOT_ID)
                 add(Root.COLUMN_DOCUMENT_ID, ROOT_DOCUMENT_ID)
-                add(Root.COLUMN_TITLE, "Agora")
+                add(Root.COLUMN_TITLE, "Plenum")
                 add(Root.COLUMN_SUMMARY, "Sandbox home")
                 add(Root.COLUMN_ICON, R.mipmap.ic_launcher)
                 add(Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_CREATE or Root.FLAG_LOCAL_ONLY)

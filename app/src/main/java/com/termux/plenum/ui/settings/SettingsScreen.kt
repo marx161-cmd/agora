@@ -203,6 +203,7 @@ fun SettingsScreen(viewModel: ChatViewModel, onBack: () -> Unit) {
     val listState = rememberLazyListState()
     val isSyncingModels by viewModel.isSyncingModels.collectAsState()
     val fetchingModelsMessage = stringResource(R.string.snackbar_fetching_models)
+    val showDocFab by viewModel.settings.showDocumentationFab.collectAsState()
 
     LaunchedEffect(isSyncingModels) {
         if (isSyncingModels) {
@@ -236,6 +237,21 @@ fun SettingsScreen(viewModel: ChatViewModel, onBack: () -> Unit) {
                 "titlegen" -> SettingsTitleGenPage(viewModel, onBack = { selectedCategory = null })
                 "transcription" -> SettingsTranscriptionPage(viewModel, onBack = { selectedCategory = null })
                 "search" -> SettingsSearchPage(viewModel, onBack = { selectedCategory = null })
+                "sandbox" -> {
+                    val alpineManager = viewModel.alpineSandboxManager
+                    if (alpineManager != null) {
+                        val sandboxEnabled by viewModel.settings.sandboxEnabled.collectAsState()
+                        SettingsAlpineSandboxPage(
+                            sandboxManager = alpineManager,
+                            onBack = { selectedCategory = null },
+                            showDocFab = showDocFab,
+                            sandboxEnabled = sandboxEnabled,
+                            onSandboxEnabledChange = { viewModel.settings.setSandboxEnabled(it) }
+                        )
+                    } else {
+                        selectedCategory = null
+                    }
+                }
                 "memory" -> SettingsMemoryPage(viewModel, onBack = { selectedCategory = null })
                 "datacontrol" -> SettingsDataControlPage(viewModel, onBack = { selectedCategory = null })
                 "appearance" -> SettingsAppearancePage(viewModel, onBack = { selectedCategory = null })

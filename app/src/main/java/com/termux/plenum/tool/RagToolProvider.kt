@@ -385,43 +385,50 @@ class RagToolProvider(
             DebugLog.w("AgoraVM", "GM RAG: no active embedding config")
             return@withContext emptyList()
         }
-        val queryEmbedding = when (config.type) {
-            EmbeddingModelType.LOCAL -> {
-                if (!LlamaEngine.isModelReady(config.localFilePath)) {
-                    DebugLog.w("AgoraVM", "GM RAG: local model not ready")
-                    return@withContext emptyList()
+        val queryEmbedding = try {
+            kotlinx.coroutines.withTimeout(15_000L) {
+                when (config.type) {
+                    EmbeddingModelType.LOCAL -> {
+                        if (!LlamaEngine.isModelReady(config.localFilePath)) {
+                            DebugLog.w("AgoraVM", "GM RAG: local model not ready")
+                            return@withTimeout null
+                        }
+                        LlamaEngine.computeEmbedding(query, config.localFilePath)
+                    }
+                    EmbeddingModelType.TFLITE -> {
+                        com.termux.plenum.embedding.npu.NpuEmbeddingEngine.embed(query)
+                    }
+                    EmbeddingModelType.REMOTE -> {
+                        val apiKey = resolveEmbeddingApiKey(ctx)
+                        if (apiKey == null) {
+                            DebugLog.w("AgoraVM", "GM RAG: no API key")
+                            return@withTimeout null
+                        }
+                        EmbeddingClient.computeEmbedding(
+                            text = query,
+                            apiKey = apiKey,
+                            model = config.remoteModelName,
+                            baseUrl = config.remoteBaseUrl.ifBlank { ProviderDefaults.OPENAI_BASE_URL }
+                        )
+                    }
                 }
-                LlamaEngine.computeEmbedding(query, config.localFilePath)
             }
-            EmbeddingModelType.TFLITE -> {
-                com.termux.plenum.embedding.npu.NpuEmbeddingEngine.embed(query)
-            }
-            EmbeddingModelType.REMOTE -> {
-                val apiKey = resolveEmbeddingApiKey(ctx)
-                if (apiKey == null) {
-                    DebugLog.w("AgoraVM", "GM RAG: no API key")
-                    return@withContext emptyList()
-                }
-                EmbeddingClient.computeEmbedding(
-                    text = query,
-                    apiKey = apiKey,
-                model = config.remoteModelName,
-                baseUrl = config.remoteBaseUrl.ifBlank { ProviderDefaults.OPENAI_BASE_URL }
-            )
-            }
+        } catch (_: kotlinx.coroutines.TimeoutCancellationException) {
+            DebugLog.w("AgoraVM", "GM RAG: embedding timed out")
+            return@withContext emptyList()
         }
         if (queryEmbedding == null) {
             DebugLog.w("AgoraVM", "GM RAG: failed to compute query embedding")
             return@withContext emptyList()
         }
 
-        val all = conversations.getEmbeddingsByModel(config.id)
+        val all = conversations.getEmbeddingsByModelParsed(config.id)
         DebugLog.d("AgoraVM", "GM RAG: ${all.size} stored embeddings, query dim=${queryEmbedding.size}")
         if (all.isEmpty()) return@withContext emptyList()
 
-        val scored = all.map {
-            val stored = EmbeddingIndexer.bytesToFloats(it.embedding)
-            it to EmbeddingIndexer.cosineSimilarity(queryEmbedding, stored)
+        val queryTerms = query.lowercase().split(Regex("\\s+")).filter { it.length > 2 }.toSet()
+        val scored = all.map { (entity, stored) ->
+            entity to EmbeddingIndexer.cosineSimilarity(queryEmbedding, stored)
         }
         val best = scored.maxOfOrNull { it.second } ?: 0f
         DebugLog.d("AgoraVM", "GM RAG: best cosine = ${"%.4f".format(best)}")

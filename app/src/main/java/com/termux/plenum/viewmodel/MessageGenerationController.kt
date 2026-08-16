@@ -547,6 +547,7 @@ class MessageGenerationController(
 
     fun generateTitle(conversationId: String) {
         viewModelScope.launch {
+            kotlinx.coroutines.delay(300)
             onSnackbarSuspend(appContext.getString(R.string.snackbar_generating_title))
             val conversation = convRepo.getConversation(conversationId) ?: return@launch
             // Resolve the TARGET conversation's own path — not messages.value, which

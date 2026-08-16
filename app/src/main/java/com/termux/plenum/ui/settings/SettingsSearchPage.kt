@@ -11,11 +11,13 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ManageSearch
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -79,6 +81,20 @@ fun SettingsSearchPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     var localBatchSize by remember { mutableStateOf("8") }
     var isImporting by remember { mutableStateOf(false) }
     var showGgufError by remember { mutableStateOf(false) }
+    var docIndexPath by remember { mutableStateOf("/sdcard/Documents/homelab/") }
+    var docIndexProgress by remember { mutableStateOf<String?>(null) }
+    var docIndexedSources by remember { mutableStateOf<List<String>>(emptyList()) }
+    var docChunkCount by remember { mutableIntStateOf(0) }
+    val docRagScope = rememberCoroutineScope()
+    val docRagReady = viewModel.docRagStore.isReady
+    LaunchedEffect(docRagReady) {
+        if (docRagReady) {
+            try {
+                docIndexedSources = viewModel.docRagStore.getIndexedSources()
+                docChunkCount = viewModel.docRagStore.chunkCount()
+            } catch (_: Exception) {}
+        }
+    }
 
     LaunchedEffect(embeddingModels.size) {
         showMenuForModel = null
@@ -106,9 +122,9 @@ fun SettingsSearchPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                             )
                         }
                     )
-                )
+            )
 
-                SettingsGroup(
+            SettingsGroup(
                     title = stringResource(R.string.auto_cache_title),
                 items = listOf(
                     {
@@ -353,6 +369,78 @@ fun SettingsSearchPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                     }
                 }
             )
+
+            if (viewModel.docRagStore.isReady) {
+                val sources = docIndexedSources
+                SettingsGroup(
+                    title = "Document Indexing (DocRAG)",
+                    items = listOf(
+                        {
+                            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    OutlinedTextField(
+                                        value = docIndexPath,
+                                        onValueChange = { docIndexPath = it },
+                                        label = { Text("Directory path") },
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(16.dp),
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Button(
+                                        onClick = {
+                                            val path = docIndexPath.trim()
+                                            if (path.isNotBlank()) {
+                                                docIndexProgress = "Indexing $path..."
+                                                docRagScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                                    try {
+                                                        viewModel.docRagStore.ensureInitialized()
+                                                        viewModel.docRagStore.indexDirectory(path)
+                                                        docIndexProgress = null
+                                                        docIndexedSources = viewModel.docRagStore.getIndexedSources()
+                                                        docChunkCount = viewModel.docRagStore.chunkCount()
+                                                    } catch (e: Exception) {
+                                                        docIndexProgress = "Error: ${e.message}"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        enabled = docIndexProgress == null
+                                    ) { Text("Index") }
+                                }
+                                docIndexProgress?.let { msg ->
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(msg, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        },
+                        {
+                            SettingsItem(
+                                headlineContent = { Text("${sources.size} files indexed (${docChunkCount} chunks)") },
+                                leadingContent = { Icon(Icons.Default.Description, null, tint = MaterialTheme.colorScheme.primary) },
+                                supportingContent = if (sources.isNotEmpty()) {
+                                    { Text(sources.first().removePrefix("/data/data/com.termux/files/home/").ifEmpty { sources.first() }) }
+                                } else null
+                            )
+                        },
+                        {
+                            if (sources.isNotEmpty()) {
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        docRagScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                            viewModel.docRagStore.removeAll()
+                                            docIndexedSources = emptyList()
+                                            docChunkCount = 0
+                                        }
+                                    }.padding(horizontal = 16.dp, vertical = 12.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("Clear All Indexed Files", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
+                        }
+                    )
+                )
+            }
 
             SettingsGroup(
                 title = stringResource(R.string.advanced_title),

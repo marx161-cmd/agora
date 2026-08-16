@@ -198,6 +198,7 @@ internal class StreamingMarkdownBlocksState(initialTail: String) {
     val stableBlocks: SnapshotStateList<StableMarkdownBlock> = mutableStateListOf()
     var tailNode by mutableStateOf<StreamingMarkdownNode?>(null)
     var fallbackTail by mutableStateOf(initialTail)
+    var lastParsedContentHash: Int = 0
 }
 
 @Immutable
@@ -217,6 +218,9 @@ internal fun rememberStreamingMarkdownBlocks(
 
     LaunchedEffect(content, flavour, active) {
         if (!active) return@LaunchedEffect
+        val contentHash = content.hashCode()
+        if (contentHash == state.lastParsedContentHash) return@LaunchedEffect
+        state.lastParsedContentHash = contentHash
         val parsed = withContext(Dispatchers.Default) {
             val prepared = content.toRenderableMarkdownText()
             splitStreamingMarkdownBlocks(prepared, flavour)

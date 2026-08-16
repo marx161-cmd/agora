@@ -51,7 +51,13 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsAlpineSandboxPage(sandboxManager: SandboxManager, onBack: () -> Unit, showDocFab: Boolean = false) {
+fun SettingsAlpineSandboxPage(
+    sandboxManager: SandboxManager,
+    onBack: () -> Unit,
+    showDocFab: Boolean = false,
+    sandboxEnabled: Boolean = true,
+    onSandboxEnabledChange: (Boolean) -> Unit = {}
+) {
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -124,6 +130,18 @@ fun SettingsAlpineSandboxPage(sandboxManager: SandboxManager, onBack: () -> Unit
         listState = listState,
         floatingActionButton = { if (showDocFab) DocumentationFab("sandbox.md") }
     ) {
+            // ═══ Enable Toggle ═══
+                item {
+                    SettingsGroup(title = "", items = listOf({
+                        SettingsItem(
+                            headlineContent = { Text(stringResource(R.string.sandbox_enable)) },
+                            supportingContent = { Text(stringResource(R.string.sandbox_enable_desc)) },
+                            leadingContent = { Icon(Icons.Default.Terminal, null, tint = MaterialTheme.colorScheme.primary) },
+                            trailingContent = { Switch(checked = sandboxEnabled, onCheckedChange = onSandboxEnabledChange) },
+                            modifier = Modifier.clickable { onSandboxEnabledChange(!sandboxEnabled) }
+                        )
+                    }))
+                }
             // ═══ Dashboard ═══
                 item {
                     SettingsGroup(title = stringResource(R.string.sandbox_env), items = listOf({

@@ -40,7 +40,6 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     val shellEnabled by viewModel.settings.shellEnabled.collectAsState()
     val shellConfirmEnabled by viewModel.settings.shellConfirmEnabled.collectAsState()
     val shellDevices by viewModel.settings.shellDevices.collectAsState()
-    val sandboxEnabled by viewModel.settings.sandboxEnabled.collectAsState()
     val termuxShellEnabled by viewModel.settings.termuxShellEnabled.collectAsState()
     val density = androidx.compose.ui.platform.LocalDensity.current
     var newlyAddedDeviceId by remember { mutableStateOf<String?>(null) }
@@ -61,14 +60,6 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
                 SettingsSandboxPage(
                     sandboxManager = viewModel.termuxSandboxManager!!,
                     settings = viewModel.settings,
-                    onBack = { sandboxMgmtTarget = null },
-                    showDocFab = showDocFab
-                )
-            }
-        } else if (target == "alpine" && viewModel.alpineSandboxManager != null) {
-            key(sandboxEntryCount) {
-                SettingsAlpineSandboxPage(
-                    sandboxManager = viewModel.alpineSandboxManager!!,
                     onBack = { sandboxMgmtTarget = null },
                     showDocFab = showDocFab
                 )
@@ -108,13 +99,6 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             if (shellEnabled) {
                 // ── Termux (real device, shares this app's UID, no isolation) ──
                 TermuxSection(viewModel, termuxShellEnabled, onManage = { sandboxEntryCount++; sandboxMgmtTarget = "termux" })
-
-                // ── Alpine Sandbox (proot-isolated, own rootfs) ──
-                if (viewModel.isAlpineAvailable) {
-                    SandboxSection(viewModel, sandboxEnabled, onManage = { sandboxEntryCount++; sandboxMgmtTarget = "alpine" })
-                } else {
-                    SandboxNotSupportedSection()
-                }
 
                 // ── Remote Devices ──────────────────────────
                 SettingsGroup(title = stringResource(R.string.shell_devices), items = buildList {
@@ -200,51 +184,6 @@ private fun TermuxSection(viewModel: ChatViewModel, termuxShellEnabled: Boolean,
                 )
             }
         }
-    })
-}
-
-// ═══════════════════════════════════════════════════════════════
-// Sandbox Section — toggle + manage link, all detail on dedicated page
-// ═══════════════════════════════════════════════════════════════
-
-@Composable
-private fun SandboxSection(viewModel: ChatViewModel, sandboxEnabled: Boolean, onManage: () -> Unit) {
-    SettingsGroup(title = stringResource(R.string.sandbox_title), items = buildList {
-        add {
-            SettingsItem(
-                headlineContent = { Text(stringResource(R.string.sandbox_enable)) },
-                supportingContent = { Text(stringResource(R.string.sandbox_enable_desc)) },
-                leadingContent = { Icon(Icons.Default.Terminal, null, tint = MaterialTheme.colorScheme.primary) },
-                trailingContent = { Switch(checked = sandboxEnabled, onCheckedChange = { viewModel.settings.setSandboxEnabled(it) }) },
-                modifier = Modifier.clickable { viewModel.settings.setSandboxEnabled(!sandboxEnabled) }
-            )
-        }
-        if (sandboxEnabled) {
-            add {
-                SettingsItem(
-                    headlineContent = { Text(stringResource(R.string.sandbox_manage)) },
-                    supportingContent = { Text(stringResource(R.string.sandbox_manage_desc)) },
-                    leadingContent = { Icon(Icons.Default.Settings, null, tint = MaterialTheme.colorScheme.primary) },
-                    trailingContent = {
-                        Icon(Icons.Default.ChevronRight, stringResource(R.string.edit), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    },
-                    modifier = Modifier.clickable { onManage() }
-                )
-            }
-        }
-    })
-}
-
-@Composable
-private fun SandboxNotSupportedSection() {
-    SettingsGroup(title = stringResource(R.string.sandbox_title), items = listOf {
-        SettingsItem(
-            headlineContent = { Text(stringResource(R.string.sandbox_not_supported)) },
-            supportingContent = { Text(stringResource(R.string.sandbox_not_supported_desc)) },
-            leadingContent = {
-                Icon(Icons.Default.Terminal, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
-            }
-        )
     })
 }
 

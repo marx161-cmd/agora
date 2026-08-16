@@ -1,5 +1,6 @@
 package com.termux.plenum.data.repository
 
+import com.termux.plenum.data.EmbeddingIndexer
 import com.termux.plenum.data.local.ChatDao
 import com.termux.plenum.data.local.ChatEntity
 import com.termux.plenum.data.local.EmbeddingEntity
@@ -18,6 +19,24 @@ import kotlinx.serialization.json.Json
 class ConversationRepository(
     private val chatDao: ChatDao
 ) {
+    // ── Embeddings cache ──────────────────────────────────────
+    // getEmbeddingsByModel is hit on every search_conversations tool call (an LLM tool the model
+    // can invoke repeatedly within one turn) — without caching, that's a full BLOB fetch +
+    // FloatArray parse of the entire embeddings table on every call. EmbeddingCacheWorker writes
+    // through its own separate ChatDao/ChatDatabase instance, so a live-count check (rather than
+    // hooking every write site) is what catches staleness from that path too.
+    private val embeddingCacheLock = Any()
+    private var cachedEmbeddingModelId: String? = null
+    private var cachedEmbeddingCount: Int = -1
+    private var cachedEmbeddingParsed: List<Pair<EmbeddingEntity, FloatArray>>? = null
+
+    private fun invalidateEmbeddingCache() {
+        synchronized(embeddingCacheLock) {
+            cachedEmbeddingCount = -1
+            cachedEmbeddingParsed = null
+        }
+    }
+
     // ── Conversations ─────────────────────────────────────────
 
     fun getAllConversations(): Flow<List<ChatConversation>> =
@@ -98,23 +117,33 @@ class ConversationRepository(
 
     // ── Embeddings ────────────────────────────────────────────
 
-    suspend fun deleteEmbeddingsByConversation(conversationId: String) =
+    suspend fun deleteEmbeddingsByConversation(conversationId: String) {
         chatDao.deleteEmbeddingsByConversation(conversationId)
+        invalidateEmbeddingCache()
+    }
 
-    suspend fun deleteOrphanedEmbeddings() =
+    suspend fun deleteOrphanedEmbeddings() {
         chatDao.deleteOrphanedEmbeddings()
+        invalidateEmbeddingCache()
+    }
 
-    suspend fun deleteEmbeddingsByModel(modelId: String) =
+    suspend fun deleteEmbeddingsByModel(modelId: String) {
         chatDao.deleteEmbeddingsByModel(modelId)
+        invalidateEmbeddingCache()
+    }
 
     suspend fun getEmbeddedMessageIdsByModel(modelId: String): List<String> =
         chatDao.getEmbeddedMessageIdsByModel(modelId)
 
-    suspend fun upsertEmbedding(entity: EmbeddingEntity) =
+    suspend fun upsertEmbedding(entity: EmbeddingEntity) {
         chatDao.upsertEmbedding(entity)
+        invalidateEmbeddingCache()
+    }
 
-    suspend fun deleteAllConversations() =
+    suspend fun deleteAllConversations() {
         chatDao.deleteAllConversations()
+        invalidateEmbeddingCache()
+    }
 
     suspend fun findExistingMessageIds(ids: List<String>): List<String> =
         chatDao.findExistingMessageIds(ids)
@@ -122,8 +151,34 @@ class ConversationRepository(
     suspend fun getEmbeddingsByModel(modelId: String): List<EmbeddingEntity> =
         chatDao.getEmbeddingsByModel(modelId)
 
-    suspend fun deleteEmbedding(messageId: String) =
+    /**
+     * Like [getEmbeddingsByModel], but with the BLOB->FloatArray parse cached in memory and
+     * reused across calls as long as the live row count for [modelId] hasn't changed. Meant for
+     * hot paths like semantic search that can be invoked repeatedly (e.g. an LLM tool call)
+     * within a short span — avoids re-deserializing the whole embeddings table every time.
+     */
+    suspend fun getEmbeddingsByModelParsed(modelId: String): List<Pair<EmbeddingEntity, FloatArray>> {
+        val liveCount = chatDao.getEmbeddingCountByModel(modelId)
+        synchronized(embeddingCacheLock) {
+            val cached = cachedEmbeddingParsed
+            if (cached != null && cachedEmbeddingModelId == modelId && cachedEmbeddingCount == liveCount) {
+                return cached
+            }
+        }
+        val fresh = chatDao.getEmbeddingsByModel(modelId)
+        val parsed = fresh.map { it to EmbeddingIndexer.bytesToFloats(it.embedding) }
+        synchronized(embeddingCacheLock) {
+            cachedEmbeddingModelId = modelId
+            cachedEmbeddingCount = liveCount
+            cachedEmbeddingParsed = parsed
+        }
+        return parsed
+    }
+
+    suspend fun deleteEmbedding(messageId: String) {
         chatDao.deleteEmbedding(messageId)
+        invalidateEmbeddingCache()
+    }
 
     suspend fun getEmbeddingCountByModel(modelId: String): Int =
         chatDao.getEmbeddingCountByModel(modelId)
