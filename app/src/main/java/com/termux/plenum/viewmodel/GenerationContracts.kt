@@ -33,7 +33,9 @@ data class GenerationConfig(
     val maxTokens: Int? = null,
     val topP: Float? = null,
     val frequencyPenalty: Float? = null,
-    val presencePenalty: Float? = null
+    val presencePenalty: Float? = null,
+    val loraDisinhibitionEnabled: Boolean = false,
+    val loraAbliterationEnabled: Boolean = false
 )
 
 data class GenerationContext(

@@ -96,6 +96,8 @@ internal class GenerationApiPathBuilder(
                     topP = config.topP,
                     frequencyPenalty = config.frequencyPenalty,
                     presencePenalty = config.presencePenalty,
+                    loraDisinhibitionEnabled = config.loraDisinhibitionEnabled,
+                    loraAbliterationEnabled = config.loraAbliterationEnabled,
                 ),
             )
         }

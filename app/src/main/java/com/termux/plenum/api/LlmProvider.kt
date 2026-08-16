@@ -148,7 +148,8 @@ data class OpenAiChatRequest(
     @SerialName("max_tokens") val maxTokens: Int? = null,
     @SerialName("top_p") val topP: Float? = null,
     @SerialName("frequency_penalty") val frequencyPenalty: Float? = null,
-    @SerialName("presence_penalty") val presencePenalty: Float? = null
+    @SerialName("presence_penalty") val presencePenalty: Float? = null,
+    val lora: List<OpenAiLoraAdapter>? = null
 )
 
 @Serializable

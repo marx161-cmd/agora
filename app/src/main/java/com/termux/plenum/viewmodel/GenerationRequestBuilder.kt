@@ -125,7 +125,9 @@ class GenerationRequestBuilder(
                 overrides.openAiServiceTier ?: settings.openAiServiceTier.value,
             ),
             webSearchEnabled = if (settings.webSearchEnabled.value) (overrides.webSearchEnabled ?: true) else false,
-            shellEnabled = if (settings.shellEnabled.value) (overrides.shellEnabled ?: true) else false
+            shellEnabled = if (settings.shellEnabled.value) (overrides.shellEnabled ?: true) else false,
+            loraDisinhibitionEnabled = overrides.loraDisinhibitionEnabled,
+            loraAbliterationEnabled = overrides.loraAbliterationEnabled
         )
     }
 
@@ -323,7 +325,9 @@ class GenerationRequestBuilder(
             maxTokens = effectiveSettings.maxTokens,
             topP = effectiveSettings.topP,
             frequencyPenalty = effectiveSettings.frequencyPenalty,
-            presencePenalty = effectiveSettings.presencePenalty
+            presencePenalty = effectiveSettings.presencePenalty,
+            loraDisinhibitionEnabled = effectiveSettings.loraDisinhibitionEnabled ?: false,
+            loraAbliterationEnabled = effectiveSettings.loraAbliterationEnabled ?: false
         )
         val genCtx = GenerationContext(
             conversationId = currentId,

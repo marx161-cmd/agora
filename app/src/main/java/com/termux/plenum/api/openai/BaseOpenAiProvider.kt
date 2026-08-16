@@ -42,6 +42,20 @@ abstract class BaseOpenAiProvider : LlmProvider {
      */
     protected open fun customizeRequest(request: OpenAiChatRequest, config: ProviderConfig): OpenAiChatRequest = request
 
+    private fun buildLoraAdapters(config: ProviderConfig): List<com.termux.plenum.api.OpenAiLoraAdapter>? {
+        if (!config.loraDisinhibitionEnabled && !config.loraAbliterationEnabled) return null
+        return listOf(
+            com.termux.plenum.api.OpenAiLoraAdapter(
+                id = 0,
+                scale = if (config.loraDisinhibitionEnabled) 1f else 0f
+            ),
+            com.termux.plenum.api.OpenAiLoraAdapter(
+                id = 1,
+                scale = if (config.loraAbliterationEnabled) 1f else 0f
+            )
+        )
+    }
+
     /**
      * Extra HTTP headers to include in the POST to /chat/completions.
      */
@@ -172,7 +186,8 @@ abstract class BaseOpenAiProvider : LlmProvider {
                     maxTokens = config.maxTokens,
                     topP = config.topP,
                     frequencyPenalty = config.frequencyPenalty,
-                    presencePenalty = config.presencePenalty
+                    presencePenalty = config.presencePenalty,
+                    lora = buildLoraAdapters(config)
                 )
                 request = customizeRequest(request, config)
                 request.requireValidWireFormat(name)

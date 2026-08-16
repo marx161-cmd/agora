@@ -372,6 +372,10 @@
     <string name="gen_frequency_penalty_desc">Penalize token repetition (-2.0 to 2.0)</string>
     <string name="gen_presence_penalty">Presence Penalty</string>
     <string name="gen_presence_penalty_desc">Encourage topic diversity (-2.0 to 2.0)</string>
+    <string name="lora_disinhibition">Disinhibition LoRA</string>
+    <string name="lora_disinhibition_desc">Send adapter id 0 to compatible llama-control providers.</string>
+    <string name="lora_abliteration">Abliteration LoRA</string>
+    <string name="lora_abliteration_desc">Send adapter id 1 to compatible llama-control providers.</string>
     <string name="gen_default_value">Default</string>
     <string name="gen_reset">Reset</string>
     <string name="generation_params">Default Generation Parameters</string>
