@@ -27,6 +27,10 @@ import com.termux.plenum.data.ShellDeviceConfig
 import com.termux.plenum.data.local.ChatEntity
 import com.termux.plenum.data.repository.ConversationRepository
 import com.termux.plenum.data.repository.SettingsRepository
+import com.termux.plenum.embedding.DocRagStore
+import com.termux.plenum.embedding.DocRagToolProvider
+import com.termux.plenum.embedding.npu.PhoneRagEngine
+import com.termux.plenum.embedding.npu.PhoneRagToolProvider
 import com.termux.plenum.model.AttachmentItem
 import com.termux.plenum.model.ChatConversation
 import com.termux.plenum.model.ChatMessage
@@ -240,6 +244,11 @@ class ChatViewModel(
     // Per-conversation generation lifecycle (IO scope, job, slot, race-free stop/persist tokens)
     // lives in [ConversationGenerationState], one per conversation via [generationRegistry].
 
+    private val docRagStore by lazy { DocRagStore(appContext) }
+    private val docRagToolProvider by lazy { DocRagToolProvider(docRagStore) }
+    private val phoneRagEngine by lazy { PhoneRagEngine(appContext) }
+    private val phoneRagToolProvider by lazy { PhoneRagToolProvider(phoneRagEngine) }
+
     private val generationManager by lazy {
         GenerationManager(
             app = application,
@@ -247,7 +256,7 @@ class ChatViewModel(
             memoryManager = memoryManager,
             context = appContext,
             sandboxFactory = sandboxFactory,
-            additionalToolProviders = listOf(automationToolProvider, mcpToolProvider),
+            additionalToolProviders = listOf(automationToolProvider, mcpToolProvider, docRagToolProvider, phoneRagToolProvider),
             customProviders = { settings.customProviders.value },
         ).also { gm ->
             // Gate lives in RagManager.indexMessageForRag (autoCacheEnabled + active model).

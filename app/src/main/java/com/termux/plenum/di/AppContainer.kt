@@ -10,6 +10,7 @@ import com.termux.plenum.data.repository.ConversationRepository
 import com.termux.plenum.data.repository.SettingsRepository
 import com.termux.plenum.data.repository.TaskRepository
 import com.termux.plenum.data.AutoBackupManager
+import com.termux.plenum.api.litert.LiteRTProvider
 import com.termux.plenum.api.local.LocalProvider
 import com.termux.plenum.automation.AutomationScheduler
 import com.termux.plenum.automation.AutomationExecutionGate
@@ -46,6 +47,10 @@ class AppContainer(
     val database: ChatDatabase,
 ) {
     private val application = appContext.applicationContext as Application
+
+    init {
+        com.termux.plenum.embedding.npu.NpuEmbeddingEngine.init(appContext)
+    }
 
     /** App-lifetime scope that backs the shared settings StateFlows.
      *  The handler is the last line of defense: children launched directly on this scope
@@ -100,8 +105,10 @@ class AppContainer(
 
     val localProvider: LocalProvider by lazy { LocalProvider(appContext, settingsRepository) }
 
+    val liteRTProvider: LiteRTProvider by lazy { LiteRTProvider(appContext) }
+
     val providerRegistry: ProviderRegistry by lazy {
-        ProviderRegistry(settingsRepository, localProvider, appScope).also { it.launchSyncJobs() }
+        ProviderRegistry(settingsRepository, localProvider, liteRTProvider, appScope).also { it.launchSyncJobs() }
     }
 
     /** Serializes every foreground/background generation touching the same conversation. */

@@ -5,6 +5,7 @@ import com.termux.plenum.api.ModelFetchEmptyResultException
 import com.termux.plenum.api.ModelFetchTimeoutException
 import com.termux.plenum.api.anthropic.AnthropicProvider
 import com.termux.plenum.api.gemini.GeminiProvider
+import com.termux.plenum.api.litert.LiteRTProvider
 import com.termux.plenum.api.local.LocalProvider
 import com.termux.plenum.api.ollama.OllamaProvider
 import com.termux.plenum.api.openai.CustomOpenAiProvider
@@ -123,6 +124,7 @@ internal fun providerConfigurationIsValid(
 class ProviderRegistry(
     private val settings: SettingsRepository,
     localProvider: LocalProvider,
+    liteRTProvider: LiteRTProvider,
     private val scope: CoroutineScope,
 ) {
     private val builtInProviders: Map<String, LlmProvider> = mapOf(
@@ -134,7 +136,8 @@ class ProviderRegistry(
         Constants.PROVIDER_GROQ to GroqProvider(),
         Constants.PROVIDER_OLLAMA to OllamaProvider(),
         Constants.PROVIDER_OPEN_ROUTER to OpenRouterProvider(),
-        Constants.PROVIDER_LOCAL to localProvider
+        Constants.PROVIDER_LOCAL to localProvider,
+        Constants.PROVIDER_LITERT to liteRTProvider
     )
 
     // Declared as MutableMap so `in`/`contains` keep Map (containsKey) semantics (KT-18053).

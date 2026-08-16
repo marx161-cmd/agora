@@ -13,6 +13,7 @@ import com.termux.plenum.data.EmbeddingModelType
 import com.termux.plenum.data.local.EmbeddingEntity
 import com.termux.plenum.data.repository.ConversationRepository
 import com.termux.plenum.data.repository.SettingsRepository
+import com.termux.plenum.embedding.npu.NpuEmbeddingEngine
 import com.termux.plenum.util.Constants
 import com.termux.plenum.util.DebugLog
 import com.termux.plenum.util.SnackbarEvent
@@ -223,19 +224,29 @@ class RagManager(
         var succeeded = 0
         var attempted = 0
         val batchSize = model.batchSize.coerceIn(1, 100)
-        val remoteConfig = if (model.type == EmbeddingModelType.LOCAL) {
-            if (!LlamaEngine.isModelReady(model.localFilePath)) {
-                if (!silent) emitSnackbar(SnackbarEvent(appContext.getString(R.string.local_model_not_found)))
-                return
+        val remoteConfig = when (model.type) {
+            EmbeddingModelType.LOCAL -> {
+                if (!LlamaEngine.isModelReady(model.localFilePath)) {
+                    if (!silent) emitSnackbar(SnackbarEvent(appContext.getString(R.string.local_model_not_found)))
+                    return
+                }
+                null
             }
-            null
-        } else {
-            val apiKey = model.remoteApiKey.ifBlank { resolveEmbeddingApiKey() ?: "" }
-            if (apiKey.isBlank()) {
-                if (!silent) emitSnackbar(SnackbarEvent(appContext.getString(R.string.no_api_key_configured)))
-                return
+            EmbeddingModelType.TFLITE -> {
+                if (!NpuEmbeddingEngine.isAvailable()) {
+                    if (!silent) emitSnackbar(SnackbarEvent("NPU embedding engine not available"))
+                    return
+                }
+                null
             }
-            apiKey to model.remoteBaseUrl.ifBlank { resolveEmbeddingBaseUrl() }
+            EmbeddingModelType.REMOTE -> {
+                val apiKey = model.remoteApiKey.ifBlank { resolveEmbeddingApiKey() ?: "" }
+                if (apiKey.isBlank()) {
+                    if (!silent) emitSnackbar(SnackbarEvent(appContext.getString(R.string.no_api_key_configured)))
+                    return
+                }
+                apiKey to model.remoteBaseUrl.ifBlank { resolveEmbeddingBaseUrl() }
+            }
         }
 
         _cachingProgress.update { it + (modelId to (alreadyDone to total)) }
@@ -252,15 +263,19 @@ class RagManager(
                 afterMessageId = batch.last().id
 
                 val texts = batch.map { it.text.take(Constants.MAX_EMBEDDING_TEXT_LENGTH) }
-                val embeddings = if (model.type == EmbeddingModelType.LOCAL) {
-                    LlamaEngine.computeEmbeddings(texts, model.localFilePath) {
-                        localProvider.releaseEngineBlocking()
+                val embeddings = when (model.type) {
+                    EmbeddingModelType.LOCAL ->
+                        LlamaEngine.computeEmbeddings(texts, model.localFilePath) {
+                            localProvider.releaseEngineBlocking()
+                        }
+                    EmbeddingModelType.TFLITE ->
+                        NpuEmbeddingEngine.embedBatch(texts)
+                    EmbeddingModelType.REMOTE -> {
+                        val (apiKey, baseUrl) = requireNotNull(remoteConfig)
+                        EmbeddingClient.computeEmbeddings(
+                            texts, apiKey, model.remoteModelName, baseUrl
+                        )
                     }
-                } else {
-                    val (apiKey, baseUrl) = requireNotNull(remoteConfig)
-                    EmbeddingClient.computeEmbeddings(
-                        texts, apiKey, model.remoteModelName, baseUrl
-                    )
                 }
 
                 attempted += batch.size
@@ -333,22 +348,27 @@ class RagManager(
         }
         DebugLog.d("AgoraVM", "RAG index: indexing $messageId with model '${model.name}'")
         val toEmbed = text.take(Constants.MAX_EMBEDDING_TEXT_LENGTH)
-        val embedding: FloatArray? = if (model.type == EmbeddingModelType.LOCAL) {
-            if (!LlamaEngine.isModelReady(model.localFilePath)) {
-                DebugLog.w("AgoraVM", "RAG index: local model not ready, skipping")
-                return
+        val embedding: FloatArray? = when (model.type) {
+            EmbeddingModelType.LOCAL -> {
+                if (!LlamaEngine.isModelReady(model.localFilePath)) {
+                    DebugLog.w("AgoraVM", "RAG index: local model not ready, skipping")
+                    return
+                }
+                LlamaEngine.computeEmbedding(toEmbed, model.localFilePath) {
+                    localProvider.releaseEngineBlocking()
+                }
             }
-            LlamaEngine.computeEmbedding(toEmbed, model.localFilePath) {
-                localProvider.releaseEngineBlocking()
+            EmbeddingModelType.TFLITE ->
+                NpuEmbeddingEngine.embed(toEmbed)
+            EmbeddingModelType.REMOTE -> {
+                val apiKey = model.remoteApiKey.ifBlank { resolveEmbeddingApiKey() ?: "" }
+                if (apiKey.isBlank()) {
+                    DebugLog.w("AgoraVM", "RAG index: no API key, skipping")
+                    return
+                }
+                val baseUrl = model.remoteBaseUrl.ifBlank { resolveEmbeddingBaseUrl() }
+                EmbeddingClient.computeEmbedding(toEmbed, apiKey, model.remoteModelName, baseUrl)
             }
-        } else {
-            val apiKey = model.remoteApiKey.ifBlank { resolveEmbeddingApiKey() ?: "" }
-            if (apiKey.isBlank()) {
-                DebugLog.w("AgoraVM", "RAG index: no API key, skipping")
-                return
-            }
-            val baseUrl = model.remoteBaseUrl.ifBlank { resolveEmbeddingBaseUrl() }
-            EmbeddingClient.computeEmbedding(toEmbed, apiKey, model.remoteModelName, baseUrl)
         }
         if (embedding != null) {
             val stored = conversations.upsertEmbeddingIfSearchable(EmbeddingEntity(

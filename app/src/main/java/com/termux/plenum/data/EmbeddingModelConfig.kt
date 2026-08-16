@@ -3,7 +3,7 @@ package com.termux.plenum.data
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
-enum class EmbeddingModelType { REMOTE, LOCAL }
+enum class EmbeddingModelType { REMOTE, LOCAL, TFLITE }
 
 @Serializable
 data class EmbeddingModelConfig(
