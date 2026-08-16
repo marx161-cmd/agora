@@ -27,6 +27,9 @@ import com.termux.plenum.data.ShellDeviceConfig
 import com.termux.plenum.data.local.ChatEntity
 import com.termux.plenum.data.repository.ConversationRepository
 import com.termux.plenum.data.repository.SettingsRepository
+import com.termux.plenum.agent.SubAgent
+import com.termux.plenum.agent.SubAgentOrchestrator
+import com.termux.plenum.agent.SubAgentToolProvider
 import com.termux.plenum.embedding.DocRagStore
 import com.termux.plenum.embedding.DocRagToolProvider
 import com.termux.plenum.embedding.npu.PhoneRagEngine
@@ -67,6 +70,7 @@ class ChatViewModel(
     val memoryManager: MemoryManager,
     private val appContext: Context,
     private val sandboxFactory: SandboxManagerFactory? = null,
+    private val termuxSandboxManagerFactory: com.termux.plenum.sandbox.TermuxSandboxManagerFactory? = null,
     // All injected via AppContainer/ChatViewModelFactory — the single construction site.
     autoBackupManager: AutoBackupManager,
     conversationRepository: ConversationRepository,
@@ -248,6 +252,16 @@ class ChatViewModel(
     private val docRagToolProvider by lazy { DocRagToolProvider(docRagStore) }
     private val phoneRagEngine by lazy { PhoneRagEngine(appContext) }
     private val phoneRagToolProvider by lazy { PhoneRagToolProvider(phoneRagEngine) }
+    private val subAgent by lazy { termuxSandboxManagerFactory?.let { SubAgent(appContext, it) } }
+    private val subAgentOrchestrator by lazy { subAgent?.let { SubAgentOrchestrator(chatDao, it) } }
+    private val subAgentToolProvider: SubAgentToolProvider? by lazy {
+        subAgentOrchestrator?.let { orchestrator ->
+            SubAgentToolProvider(
+                orchestrator = orchestrator,
+                isAvailable = { subAgent?.isAvailable() == true }
+            )
+        }
+    }
 
     private val generationManager by lazy {
         GenerationManager(
@@ -256,7 +270,7 @@ class ChatViewModel(
             memoryManager = memoryManager,
             context = appContext,
             sandboxFactory = sandboxFactory,
-            additionalToolProviders = listOf(automationToolProvider, mcpToolProvider, docRagToolProvider, phoneRagToolProvider),
+            additionalToolProviders = listOfNotNull(automationToolProvider, mcpToolProvider, docRagToolProvider, phoneRagToolProvider, subAgentToolProvider),
             customProviders = { settings.customProviders.value },
         ).also { gm ->
             // Gate lives in RagManager.indexMessageForRag (autoCacheEnabled + active model).

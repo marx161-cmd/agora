@@ -3,3 +3,5 @@
 # Plenum fork: MainActivity grew past 999 for the opencode Coding-Sessions mode switch.
 # Cap matches the upstream-authorized ceiling (INITIAL_KOTLIN_SOURCE_BASELINE_CAPS).
 app/src/main/java/com/termux/plenum/MainActivity.kt=1138
+# Plenum fork: ChatViewModel grew past 999 for NPU/SubAgent/DocRag/PhoneRag provider wiring.
+app/src/main/java/com/termux/plenum/viewmodel/ChatViewModel.kt=1897

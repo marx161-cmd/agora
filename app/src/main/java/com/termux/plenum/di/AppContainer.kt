@@ -22,6 +22,7 @@ import com.termux.plenum.tool.AutomationToolProvider
 import com.termux.plenum.tool.McpToolProvider
 import com.termux.plenum.mcp.McpRegistry
 import com.termux.plenum.sandbox.SandboxManagerFactory
+import com.termux.plenum.sandbox.TermuxSandboxManagerFactory
 import com.termux.plenum.service.TaskWorker
 import com.termux.plenum.viewmodel.ChatViewModel
 import com.termux.plenum.viewmodel.ChatViewModelFactory
@@ -163,6 +164,11 @@ class AppContainer(
         }
     }
 
+    /** The real Termux install sharing this app's UID; backs the on-device sub-agent. */
+    val termuxSandboxManagerFactory: TermuxSandboxManagerFactory by lazy {
+        TermuxSandboxManagerFactory(appContext)
+    }
+
     // ── Headless task execution (process-scoped) ──────────────
     // Drives a full generation with no ViewModel/UI, reusing the shared generation
     // singletons above. Background Task/Loop runners call its runOnce(...).
@@ -242,6 +248,7 @@ class AppContainer(
     fun chatViewModelFactory(): ChatViewModelFactory =
         ChatViewModelFactory(
             application, database, chatDao, settingsManager, memoryManager, appContext, sandboxManagerFactory,
+            termuxSandboxManagerFactory,
             autoBackupManager, conversationRepository, settingsRepository, localProvider, providerRegistry,
             taskManager, loopManager, automationToolProvider, conversationExecutionCoordinator,
             automationExecutionGate, conversationStateRegistry, shellConfirmationController,

@@ -21,6 +21,7 @@ import com.termux.plenum.data.local.ChatDatabase
 import com.termux.plenum.data.repository.ConversationRepository
 import com.termux.plenum.data.repository.SettingsRepository
 import com.termux.plenum.sandbox.SandboxManagerFactory
+import com.termux.plenum.sandbox.TermuxSandboxManagerFactory
 
 class ChatViewModelFactory(
     private val application: Application,
@@ -30,6 +31,7 @@ class ChatViewModelFactory(
     private val memoryManager: MemoryManager,
     private val context: Context,
     private val sandboxFactory: SandboxManagerFactory? = null,
+    private val termuxSandboxManagerFactory: TermuxSandboxManagerFactory? = null,
     private val autoBackupManager: AutoBackupManager,
     private val conversationRepository: ConversationRepository,
     private val settingsRepository: SettingsRepository,
@@ -51,6 +53,7 @@ class ChatViewModelFactory(
             @Suppress("UNCHECKED_CAST")
             return ChatViewModel(
                 application, database, chatDao, settingsManager, memoryManager, context, sandboxFactory,
+                termuxSandboxManagerFactory,
                 autoBackupManager, conversationRepository, settingsRepository, localProvider, providerRegistry,
                 taskManager, loopManager, automationToolProvider, conversationExecutionCoordinator,
                 automationExecutionGate, conversationStateRegistry, shellConfirmationController,
