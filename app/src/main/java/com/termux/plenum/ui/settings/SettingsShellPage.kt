@@ -44,6 +44,7 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
     val sandboxEnabled by viewModel.settings.sandboxEnabled.collectAsState()
     val sandboxSharedStorageEnabled by
         viewModel.settings.sandboxSharedStorageEnabled.collectAsState()
+    val termuxShellEnabled by viewModel.settings.termuxShellEnabled.collectAsState()
     val density = androidx.compose.ui.platform.LocalDensity.current
     var newlyAddedDeviceId by remember { mutableStateOf<String?>(null) }
     var deleteConfirmDeviceId by remember { mutableStateOf<String?>(null) }
@@ -102,6 +103,11 @@ fun SettingsShellPage(viewModel: ChatViewModel, onBack: () -> Unit) {
             })
 
             if (shellEnabled) {
+                // ── Termux (real device, shares this app's UID, no isolation) ──
+                if (viewModel.isTermuxAvailable) {
+                    TermuxSection(viewModel, termuxShellEnabled)
+                }
+
                 // ── Local Sandbox ───────────────────────────
                 if (viewModel.isSandboxFlavor) {
                     SandboxSection(viewModel, sandboxEnabled, onManage = { sandboxEntryCount++; showSandboxMgmt = true })
@@ -204,6 +210,21 @@ private fun SandboxNotSupportedSection() {
                 Icon(Icons.Default.Terminal, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
             }
         )
+    })
+}
+
+@Composable
+private fun TermuxSection(viewModel: ChatViewModel, termuxShellEnabled: Boolean) {
+    SettingsGroup(title = stringResource(R.string.termux_shell_title), items = buildList {
+        add {
+            SettingsItem(
+                headlineContent = { Text(stringResource(R.string.termux_shell_enable)) },
+                supportingContent = { Text(stringResource(R.string.termux_shell_enable_desc)) },
+                leadingContent = { Icon(Icons.Default.Terminal, null, tint = MaterialTheme.colorScheme.primary) },
+                trailingContent = { Switch(checked = termuxShellEnabled, onCheckedChange = { viewModel.settings.setTermuxShellEnabled(it) }) },
+                modifier = Modifier.clickable { viewModel.settings.setTermuxShellEnabled(!termuxShellEnabled) }
+            )
+        }
     })
 }
 

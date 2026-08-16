@@ -184,6 +184,8 @@ class SettingsManager(private val context: Context) {
         }
     }
     val sandboxEnabled: Flow<Boolean> = context.dataStore.data.map { it[SANDBOX_ENABLED] ?: false }
+    val termuxShellEnabled: Flow<Boolean> =
+        context.dataStore.data.map { it[TERMUX_SHELL_ENABLED] ?: false }
     val sandboxSharedStorageEnabled: Flow<Boolean> =
         context.dataStore.data.map { it[SANDBOX_SHARED_STORAGE_ENABLED] ?: false }
 
@@ -671,6 +673,9 @@ class SettingsManager(private val context: Context) {
     }
     suspend fun saveSandboxEnabled(enabled: Boolean) {
         context.dataStore.edit { it[SANDBOX_ENABLED] = enabled }
+    }
+    suspend fun saveTermuxShellEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[TERMUX_SHELL_ENABLED] = enabled }
     }
     suspend fun saveSandboxSharedStorageEnabled(enabled: Boolean) {
         context.dataStore.edit { it[SANDBOX_SHARED_STORAGE_ENABLED] = enabled }

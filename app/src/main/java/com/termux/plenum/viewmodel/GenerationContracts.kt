@@ -63,6 +63,7 @@ data class GenerationContext(
     /** Workers use WorkManager's foreground execution instead of starting our service. */
     val foregroundServiceManagedExternally: Boolean = false,
     val shellEnabled: Boolean = false,
+    val termuxShellEnabled: Boolean = false,
     val shellDevices: List<com.termux.plenum.data.ShellDeviceConfig> = emptyList(),
     val sandboxEnabled: Boolean = false,
     val sandboxSharedStorageEnabled: Boolean = false,

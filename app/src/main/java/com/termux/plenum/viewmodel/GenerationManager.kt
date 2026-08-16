@@ -37,6 +37,7 @@ class GenerationManager(
     private val memoryManager: MemoryManager,
     private val context: android.content.Context,
     private val sandboxFactory: com.termux.plenum.sandbox.SandboxManagerFactory? = null,
+    private val termuxSandboxFactory: com.termux.plenum.sandbox.SandboxManagerFactory? = null,
     additionalToolProviders: List<ToolProvider> = emptyList(),
     private val customProviders: () -> List<CustomProviderConfig> = { emptyList() },
 ) {
@@ -51,6 +52,7 @@ class GenerationManager(
         conversations = conversations,
         memoryManager = memoryManager,
         sandboxFactory = sandboxFactory,
+        termuxSandboxFactory = termuxSandboxFactory,
         additionalProviders = additionalToolProviders,
         confirmShellCommand = { server, summary ->
             onConfirmShellCommand?.invoke(server, summary) ?: true

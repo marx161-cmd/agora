@@ -509,6 +509,12 @@
     <string name="sandbox_reset_desc">Remove Alpine rootfs and all packages</string>
     <string name="sandbox_reset_confirm">This will delete the Alpine Linux rootfs and all installed packages. This action cannot be undone.</string>
     <string name="sandbox_not_supported">Local Sandbox Not Supported</string>
+    <string name="termux_shell_title">Termux</string>
+    <string name="termux_shell_desc">The real Termux install on this device</string>
+    <string name="termux_shell_enable">Enable Termux Shell</string>
+    <string name="termux_shell_enable_desc">Run commands in the real Termux install (shares this app\'s UID, no isolation from the device)</string>
+    <string name="termux_shell_manage">Manage Termux Shell</string>
+    <string name="termux_shell_manage_desc">View status, permissions, and open Termux home</string>
     <string name="sandbox_snackbar_installed">Installed %s</string>
     <string name="sandbox_snackbar_install_failed">Failed to install %s</string>
     <string name="sandbox_snackbar_removed">Removed %s</string>

@@ -77,12 +77,14 @@ internal class GenerationToolExecutor private constructor(
             conversations: ConversationRepository,
             memoryManager: MemoryManager,
             sandboxFactory: SandboxManagerFactory?,
+            termuxSandboxFactory: SandboxManagerFactory? = null,
             additionalProviders: List<ToolProvider>,
             confirmShellCommand: suspend (server: String, summary: String) -> Boolean,
         ): GenerationToolExecutor {
             val imageGenProvider = ImageGenToolProvider(app)
             val shellProvider = ShellToolProvider(
                 sandboxFactory = sandboxFactory,
+                termuxSandboxFactory = termuxSandboxFactory,
                 imageStore = ToolImageStore(app),
             ).also { provider ->
                 provider.confirm = confirmShellCommand

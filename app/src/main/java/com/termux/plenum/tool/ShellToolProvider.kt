@@ -25,10 +25,12 @@ import kotlinx.serialization.json.putJsonArray
 
 class ShellToolProvider(
     private val sandboxFactory: SandboxManagerFactory? = null,
+    private val termuxSandboxFactory: SandboxManagerFactory? = null,
     private val imageStore: ToolImageStore? = null,
 ) : ToolProvider {
 
     private val sandbox = sandboxFactory?.create()
+    private val termuxSandbox = termuxSandboxFactory?.create()
     private val durableJobs = ShellDurableJobExecutor()
 
     /**
@@ -86,6 +88,7 @@ class ShellToolProvider(
 
     private fun resolveShellDevice(serverName: String, ctx: GenerationContext): ShellDeviceConfig? {
         if (serverName.equals("Local Sandbox", ignoreCase = true)) return null
+        if (serverName.equals(TERMUX_NAME, ignoreCase = true)) return null
         return if (serverName.isNotBlank()) {
             ctx.shellDevices.find { it.name.equals(serverName, ignoreCase = true) }
         } else if (ctx.shellDevices.size == 1) {
@@ -95,8 +98,10 @@ class ShellToolProvider(
 
     private fun serverNotFoundMessage(serverName: String, ctx: GenerationContext): String {
         val hasSandbox = ctx.sandboxEnabled && sandboxFactory?.isAvailable() == true
+        val hasTermux = ctx.termuxShellEnabled && termuxSandboxFactory?.isAvailable() == true
         val allNames = buildList {
             if (hasSandbox) add("\"Local Sandbox\"")
+            if (hasTermux) add("\"$TERMUX_NAME\"")
             addAll(ctx.shellDevices.map { "\"${it.name}\"" })
         }
         return if (allNames.size == 1) {
@@ -113,6 +118,11 @@ class ShellToolProvider(
         if (serverName.equals("Local Sandbox", ignoreCase = true) && ctx.sandboxEnabled) {
             if (sandbox?.isAvailable() == true) return SandboxBackend(sandbox)
             if (sandbox != null) return null
+        }
+        // Termux (real device, shares this app's UID, no isolation)
+        if (serverName.equals(TERMUX_NAME, ignoreCase = true) && ctx.termuxShellEnabled) {
+            if (termuxSandbox?.isAvailable() == true) return SandboxBackend(termuxSandbox, TERMUX_NAME)
+            if (termuxSandbox != null) return null
         }
         if (serverName.isBlank()) {
             if (ctx.sandboxEnabled && sandbox?.isAvailable() == true) {
@@ -179,6 +189,14 @@ class ShellToolProvider(
                 add(buildJsonObject {
                     put("name", "Local Sandbox")
                     put("description", "Alpine Linux on-device")
+                    put("type", "local")
+                })
+            }
+            val termuxOk = ctx.termuxShellEnabled && termuxSandbox?.isAvailable() == true
+            if (termuxOk) {
+                add(buildJsonObject {
+                    put("name", TERMUX_NAME)
+                    put("description", "The real Termux install on this device (shares this app's UID, no isolation)")
                     put("type", "local")
                 })
             }
@@ -707,6 +725,7 @@ class ShellToolProvider(
 
     companion object {
         private const val JOB_ACK_TIMEOUT_MS = 3_000L
+        internal const val TERMUX_NAME = "Termux"
 
         internal fun maxWaitMs(ctx: GenerationContext): Int =
             ShellDurableJobExecutor.maxWaitMs(ctx)

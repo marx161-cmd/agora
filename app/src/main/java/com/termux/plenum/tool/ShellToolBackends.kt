@@ -217,21 +217,21 @@ internal class SshBackend(override val device: ShellDeviceConfig) : Backend {
     override fun close() { client.close() }
 }
 
-internal class SandboxBackend(sandbox: SandboxManager?) : Backend {
+internal class SandboxBackend(sandbox: SandboxManager?, private val serverName: String = "Local Sandbox") : Backend {
     override val device: ShellDeviceConfig? get() = null
     private val mgr = sandbox ?: throw IllegalStateException("Sandbox not available")
 
     override suspend fun executeCommand(cmd: String, workdir: String, timeoutMs: Int): String {
-        if (!mgr.isAvailable()) return jsonError("execute_shell_command", "Local Sandbox is not installed.")
+        if (!mgr.isAvailable()) return jsonError("execute_shell_command", "$serverName is not installed.")
         return try {
             val result = mgr.executeCommand(cmd, workdir, timeoutMs)
             buildJsonObject {
-                put("type", "execute_shell_command"); put("server", "Local Sandbox"); put("command", cmd)
+                put("type", "execute_shell_command"); put("server", serverName); put("command", cmd)
                 put("exit_code", result.exitCode)
                 put("output", (result.stdout + if (result.stderr.isNotBlank()) "\n${result.stderr}" else "").trimEnd())
             }.toString()
         } catch (e: Exception) {
-            jsonError("execute_shell_command", e.message ?: "Unknown error", server = "Local Sandbox", command = cmd)
+            jsonError("execute_shell_command", e.message ?: "Unknown error", server = serverName, command = cmd)
         }
     }
 
@@ -239,16 +239,16 @@ internal class SandboxBackend(sandbox: SandboxManager?) : Backend {
         return try {
             val content = mgr.fileRead(path, offset, limit)
             buildJsonObject {
-                put("type", "file_read"); put("server", "Local Sandbox"); put("path", path)
+                put("type", "file_read"); put("server", serverName); put("path", path)
                 put("content", content); put("lines", content.lines().size)
             }.toString()
         } catch (e: Exception) {
-            jsonError("file_read", e.message ?: "Read failed", server = "Local Sandbox")
+            jsonError("file_read", e.message ?: "Read failed", server = serverName)
         }
     }
 
     override suspend fun fileWrite(path: String, content: String): String? =
-        mgr.fileWrite(path, content)?.let { jsonError("file_write", it, server = "Local Sandbox") }
+        mgr.fileWrite(path, content)?.let { jsonError("file_write", it, server = serverName) }
 
     override suspend fun fileGlob(pattern: String, basePath: String, depth: Int?): Result<List<String>> =
         Result.success(mgr.fileGlob(pattern, basePath, depth))

@@ -671,7 +671,7 @@ fun ChatApp(
                                         animationKey = newChatEntryId,
                                         style = MaterialTheme.typography.headlineMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onBackground,
+                                        color = Color(0xFFFF0036),
                                         typeSpeedMs = 100,
                                         animate = newChatMotion.animateWelcomeText,
                                         mode = TypewriterMode.TEXT_GRADIENT,

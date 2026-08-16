@@ -88,6 +88,7 @@ internal val SHELL_CONFIRM_ENABLED = booleanPreferencesKey("shell_confirm_enable
 internal val SHELL_DEVICES_JSON = stringPreferencesKey("shell_devices_json")
 internal val MCP_SERVERS_JSON = stringPreferencesKey("mcp_servers_json")
 internal val SANDBOX_ENABLED = booleanPreferencesKey("sandbox_enabled")
+internal val TERMUX_SHELL_ENABLED = booleanPreferencesKey("termux_shell_enabled")
 internal val SANDBOX_SHARED_STORAGE_ENABLED =
     booleanPreferencesKey("sandbox_shared_storage_enabled")
 internal val THEME_MODE = stringPreferencesKey("theme_mode")

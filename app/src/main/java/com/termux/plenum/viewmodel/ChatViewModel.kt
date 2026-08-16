@@ -270,6 +270,7 @@ class ChatViewModel(
             memoryManager = memoryManager,
             context = appContext,
             sandboxFactory = sandboxFactory,
+            termuxSandboxFactory = termuxSandboxManagerFactory,
             additionalToolProviders = listOfNotNull(automationToolProvider, mcpToolProvider, docRagToolProvider, phoneRagToolProvider, subAgentToolProvider),
             customProviders = { settings.customProviders.value },
         ).also { gm ->
@@ -291,6 +292,7 @@ class ChatViewModel(
         sandboxFactory?.create()
     }
     val isSandboxFlavor: Boolean = sandboxFactory?.isAvailable() == true
+    val isTermuxAvailable: Boolean = termuxSandboxManagerFactory?.isAvailable() == true
     val mcpServerSnapshots: StateFlow<Map<String, com.termux.plenum.mcp.McpServerSnapshot>>
         get() = mcpRegistry.snapshots
 
