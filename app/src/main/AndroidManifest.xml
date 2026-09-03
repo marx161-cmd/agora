@@ -69,8 +69,12 @@
 
         <service
             android:name=".service.AgoraForegroundService"
-            android:foregroundServiceType="dataSync"
-            android:exported="false" />
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="llm_generation_keeps_process_alive_during_long_running_inference" />
+        </service>
 
         <!-- WorkManager owns the foreground lifecycle for scheduled automation runs. -->
         <service
